@@ -1,0 +1,43 @@
+{%- comment -%}
+Color-coded language comparison generated from _data/language_comparison.yml.
+Styles are in _sass/custom/custom.scss under "language comparison".
+{%- endcomment -%}
+{%- assign comparison = site.data.language_comparison -%}
+<div class="lang-comparison">
+<div class="lang-comparison-scroll">
+<table>
+<thead>
+<tr>
+<th></th>
+{%- for language in comparison.languages %}
+<th scope="col">{{ language }}</th>
+{%- endfor %}
+</tr>
+</thead>
+<tbody>
+{%- for aspect in comparison.aspects %}
+<tr>
+<th scope="row">{{ aspect.name }}</th>
+{%- for language in comparison.languages %}
+{%- assign entry = aspect.entries[language] %}
+<td class="lang-score" style="--score: {{ entry.score }}" title="{{ entry.note | strip_html | escape }}">{{ entry.score }}</td>
+{%- endfor %}
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="lang-comparison-legend"><span class="lang-score" style="--score: 1">1</span> worst <span class="lang-score" style="--score: 10">10</span> best</p>
+{%- for aspect in comparison.aspects %}
+<details>
+<summary>{{ aspect.name }}</summary>
+<dl>
+{%- for language in comparison.languages %}
+{%- assign entry = aspect.entries[language] %}
+<dt>{{ language }} <span class="lang-score" style="--score: {{ entry.score }}">{{ entry.score }}</span></dt>
+<dd>{{ entry.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</dd>
+{%- endfor %}
+</dl>
+</details>
+{%- endfor %}
+</div>

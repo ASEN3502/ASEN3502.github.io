@@ -1,0 +1,218 @@
+# Data for the comparison table in guides/choosing-a-programming-language.md.
+#
+# Scores run from 1 (worst) to 10 (best) and set the cell color. Notes are
+# shown in the drop-down for each aspect and may contain Markdown. To add a
+# language, add it to `languages` and give it an entry under every aspect; to
+# add an aspect, append to `aspects`.
+#
+# PLACEHOLDER SCORES AND NOTES: these are a first guess, not the instructor's
+# considered opinion.
+
+languages:
+  - MATLAB
+  - Python
+  - Julia
+  - C/C++
+  - Rust
+
+aspects:
+  - name: Runtime performance
+    entries:
+      MATLAB:
+        score: 6
+        note: Fast when vectorized; loops and function calls are slower.
+      Python:
+        score: 5
+        note: Loops and function calls can be slow; fast only when the work happens inside libraries like NumPy. Compilers such as Numba can make critical code faster.
+      Julia:
+        score: 9
+        note: Plain loops compile to fast machine code. Garbage collector is slightly slower than manual memory management, but uses less than 1% of time for properly-written code. For many engineers and scientists, Julia actually yields faster software than C/C++ in practice because of the ease of trying out different algorithms/strategies. In the age of LLMs, this matters less.
+      C/C++:
+        score: 10
+        note: The standard that everything else is measured against.
+      Rust:
+        score: 10
+        note: On par with C/C++.
+
+  - name: Ease of writing extensible and maintainable code
+    entries:
+      MATLAB:
+        score: 4
+        note: In the 1980s, Matlab was revolutionary because it was a pioneering high-level language, hiding much of the complexity of previous languages. However, several problems with the language are huge hindrances, most notably only one outside-accessible function per file.
+      Python:
+        score: 8
+        note: 
+      Julia:
+        score: 10
+        note: Multiple dispatch!
+      C/C++:
+        score: 3
+        note: 
+      Rust:
+        score: 5
+        note: Ownership model a bit difficult to learn, but is awesome!
+
+  - name: Clarity for numerical computing
+    entries:
+      MATLAB:
+        score: 8
+        note: Code looks like math, but you need to vectorize for efficiency.
+      Python:
+        score: 6
+        note: Typing np.array everywhere. No built-in array that can handle arbitrary types efficiently.
+      Julia:
+        score: 9
+        note: Flexible built-in multidimensional arrays, incredible autodiff, code looks like math, few performance penalties for writing code naturally in the way you imagine the math.
+      C/C++:
+        score: 4
+        note: Plotting, linear algebra are inconvenient.
+      Rust:
+        score: 3
+        note: Few numerical libraries to date.
+
+
+  - name: Adoption in Aerospace Industry
+    entries:
+      MATLAB:
+        score: 8
+        note:
+      Python:
+        score: 8
+        note: 
+      Julia:
+        score: 2
+        note:
+      C/C++:
+        score: 9
+        note: 
+      Rust:
+        score: 3
+        note: 
+
+
+  - name: Openness
+    entries:
+      MATLAB:
+        score: 1
+        note: Completely proprietary. One of the biggest weaknesses of MATLAB - does not allow for improvement by the community and requires a license to run. 
+      Python:
+        score: 9
+        note: Open source reference implementation is de-facto definition. Multiple open-source interpreter/compiler implementations exist.
+      Julia:
+        score: 8
+        note: Single open source implementation.
+      C/C++:
+        score: 10
+        note: Language defined by standards with multiple open-source interpreter/compiler implementations
+      Rust:
+        score: 8
+        note: Single open source implementation.
+
+  - name: Ecosystem
+    entries:
+      MATLAB:
+        score: 5
+        note: Useful proprietary toolboxes, but comparably tedious to download and use open-source packages.
+      Python:
+        score: 8
+        note: By far the largest selection of libraries, easy to download, but libraries are not naturally composable, e.g. Jax has a reimplementation of many Numpy utilities.
+      Julia:
+        score: 8
+        note: Small ecosystem, but supremely composable.
+      C/C++:
+        score: 4
+        note: Many packages, but no package manager.
+      Rust:
+        score: 6
+        note: Single package manager, but fewer numerical libraries.
+
+
+#   - name: Library availability
+#     entries:
+#       MATLAB:
+#         score: 7
+#         note: Polished toolboxes for engineering, but little outside of it, and many cost extra.
+#       Python:
+#         score: 10
+#         note: A package exists for nearly everything.
+#       Julia:
+#         score: 6
+#         note: Excellent for numerical work (e.g. differential equations); thinner elsewhere.
+#       C/C++:
+#         score: 8
+#         note: Huge ecosystem, but libraries are hard to install and combine.
+#       Rust:
+#         score: 5
+#         note: Growing quickly; scientific libraries are still young.
+# 
+#   - name: Ease of learning
+#     entries:
+#       MATLAB:
+#         score: 8
+#         note: Reads like the math; excellent documentation.
+#       Python:
+#         score: 9
+#         note: Simple syntax and endless tutorials.
+#       Julia:
+#         score: 7
+#         note: Familiar to MATLAB users; fewer learning resources.
+#       C/C++:
+#         score: 3
+#         note: Manual memory management and decades of accumulated features.
+#       Rust:
+#         score: 3
+#         note: The compiler is strict, and ownership takes time to learn.
+# 
+#   - name: Ease of sharing
+#     entries:
+#       MATLAB:
+#         score: 3
+#         note: Every user needs a license and the right toolboxes.
+#       Python:
+#         score: 6
+#         note: Free, but reproducing an environment can be painful.
+#       Julia:
+#         score: 7
+#         note: Free, with a built-in package manager that records exact versions.
+#       C/C++:
+#         score: 6
+#         note: Compiles to a standalone program, but building from source is often hard.
+#       Rust:
+#         score: 8
+#         note: One standard build tool; compiles to a standalone program.
+# 
+#   - name: Embedded and flight software
+#     entries:
+#       MATLAB:
+#         score: 5
+#         note: Not directly, but Simulink can generate C code for flight.
+#       Python:
+#         score: 2
+#         note: Too slow and unpredictable for most real-time systems.
+#       Julia:
+#         score: 2
+#         note: Garbage collection and a large runtime make this difficult.
+#       C/C++:
+#         score: 10
+#         note: The industry standard.
+#       Rust:
+#         score: 7
+#         note: Technically well suited; adoption is still early.
+# 
+#   - name: Reliability and tooling
+#     entries:
+#       MATLAB:
+#         score: 5
+#         note: Good debugger; testing and packaging are less commonly used.
+#       Python:
+#         score: 7
+#         note: Mature testing and packaging tools; errors show up only at run time.
+#       Julia:
+#         score: 7
+#         note: Testing and packaging are built in; errors show up only at run time.
+#       C/C++:
+#         score: 5
+#         note: Powerful tools, but memory errors are easy to make and hard to find.
+#       Rust:
+#         score: 10
+#         note: The compiler rules out whole classes of bugs before the program runs.
