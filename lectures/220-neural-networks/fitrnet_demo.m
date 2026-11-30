@@ -5,7 +5,7 @@ x = linspace(-3, 3, 40)';                 % n-by-d inputs (one sample per row)
 y = sin(2*x) + 0.1*randn(size(x));        % n-by-1 targets
 
 % Solve the training optimization problem: minimize J(θ) over θ to get θ*
-model = fitrnet(x, y, 'LayerSizes', [8 8], 'Activations', 'tanh');
+model = fitrnet(x, y, 'LayerSizes', [8 8], 'Activations', 'tanh', 'Verbose', 1, 'IterationLimit', 10000);
 
 % Evaluate the model: ŷ = m(x; θ*)
 xg = linspace(-3, 3, 200)';
