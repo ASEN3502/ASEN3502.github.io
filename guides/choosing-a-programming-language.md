@@ -26,5 +26,7 @@ Roughly in order of importance:
 
 ## Comparison
 
+The following table is a rough comparison of several programming languages using a few criteria important for computing in Aerospace engineering. Below the table are drop downs with notes on each aspect.
+
 {% include language_comparison.html %}
 
