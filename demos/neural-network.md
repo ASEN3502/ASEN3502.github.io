@@ -52,6 +52,8 @@ lecture: 220-neural-networks
           <option value="step">Step</option>
           <option value="bump">Bump</option>
         </select></label>
+      <label><span class="nn-grp">\(n\) = <b id="nn-nv">40</b></span>
+        <input type="range" id="nn-n" min="5" max="200" step="1" value="40"></label>
       <button type="button" id="nn-new">New data</button>
       <label><input type="checkbox" id="nn-test"> <span class="nn-grp">Test data</span></label>
     </div>
@@ -132,7 +134,7 @@ lecture: 220-neural-networks
 .nn-demo .nn-row label { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.05rem; }
 .nn-demo .nn-grp { font-size: 1.05rem; font-weight: 600; white-space: nowrap; }
 .nn-demo label[hidden] { display: none; }
-.nn-demo label b { display: inline-block; min-width: 1.4rem; font-variant-numeric: tabular-nums; }
+.nn-demo label b { display: inline-block; min-width: 1.6rem; font-variant-numeric: tabular-nums; }
 .nn-demo input[type=range] { width: 10rem; }
 .nn-demo button, .nn-demo select { font-size: 1rem; padding: .25rem .7rem; cursor: pointer; }
 .nn-demo #nn-run { min-width: 5rem; font-weight: 600; }
@@ -169,7 +171,7 @@ lecture: 220-neural-networks
   function fmt(v, d) { return isFinite(v) ? (Math.abs(v) >= 1e4 ? v.toExponential(1) : v.toFixed(d)) : 'NaN'; }
   function randn() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
   var PLOTOPTS = { displayModeBar: false, responsive: true };
-  var N = 40, XL = -3, XR = 3, NG = 121, NOISE = 0.12;
+  var N = 40, NT = 40, XL = -3, XR = 3, NG = 121, NOISE = 0.12;
   var WMAX = 2;                    // |weight| at which the color saturates
   var GV = 0.9, GS = 0.999, EPS = 1e-8;
 
@@ -236,8 +238,8 @@ lecture: 220-neural-networks
   function costTest() {
     var J = 0;
     P = theta;
-    for (var p = 0; p < N; p++) { var e = forward(XT[p]) - YT[p]; J += e * e; }
-    return J / N;
+    for (var p = 0; p < NT; p++) { var e = forward(XT[p]) - YT[p]; J += e * e; }
+    return J / NT;
   }
 
   function step() {
@@ -329,14 +331,18 @@ lecture: 220-neural-networks
   }
 
   // ---- data ----
-  function newData() {
-    var f = TRUTH[$('nn-data-sel').value](), lo = Infinity, hi = -Infinity;
-    X = []; Y = []; XT = []; YT = [];
-    for (var i = 0; i < 2 * N; i++) {              // first N are training data, the rest test data
-      var x = XL + (XR - XL) * (i % N + 0.5 + 0.7 * (Math.random() - 0.5)) / N, y = f(x) + NOISE * randn();
-      (i < N ? X : XT).push(x); (i < N ? Y : YT).push(y); lo = Math.min(lo, y); hi = Math.max(hi, y);
+  var ftrue;
+  function sample(n, xs, ys) {                     // n noisy points, one in each of n equal bins
+    for (var i = 0; i < n; i++) {
+      var x = XL + (XR - XL) * (i + 0.5 + 0.7 * (Math.random() - 0.5)) / n;
+      xs.push(x); ys.push(ftrue(x) + NOISE * randn());
     }
-    YBOX = [lo - 0.6, hi + 0.6];
+  }
+  function newData(keep) {                         // keep: same function and test data, new training data
+    if (!keep) { ftrue = TRUTH[$('nn-data-sel').value](); XT = []; YT = []; sample(NT, XT, YT); }
+    N = +$('nn-n').value; X = []; Y = []; sample(N, X, Y);
+    var all = Y.concat(YT);
+    YBOX = [Math.min.apply(null, all) - 0.6, Math.max.apply(null, all) + 0.6];
   }
 
   // ---- drawing ----
@@ -360,6 +366,7 @@ lecture: 220-neural-networks
       NP + ' parameters in θ' + (isFinite(Jk) ? '' : ' &nbsp; <b style="color:#c02a2a">diverged; reduce α and reset θ</b>');
     $('nn-av').textContent = Math.pow(10, +$('nn-a').value).toPrecision(2);
     $('nn-wv').textContent = $('nn-width').value;
+    $('nn-nv').textContent = $('nn-n').value;
     $('nn-lv').textContent = Math.pow(10, +$('nn-l').value).toPrecision(2);
     $('nn-run').textContent = running ? 'Pause' : 'Train';
 
@@ -414,6 +421,7 @@ lecture: 220-neural-networks
   $('nn-step').addEventListener('click', function () { stop(); follow = true; if (ok()) step(); draw(); });
   $('nn-k').addEventListener('input', function () { stop(); follow = +this.value >= k; draw(); });
   $('nn-reset').addEventListener('click', function () { stop(); reset(); draw(); });
+  $('nn-n').addEventListener('input', function () { stop(); newData(true); restart(); draw(); });
   $('nn-new').addEventListener('click', function () { stop(); newData(); restart(); draw(); });
   $('nn-data-sel').addEventListener('change', function () { stop(); newData(); reset(); draw(); });
   ['nn-layers', 'nn-act'].forEach(function (id) {
