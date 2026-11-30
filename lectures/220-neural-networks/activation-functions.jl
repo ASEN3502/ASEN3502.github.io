@@ -1,4 +1,6 @@
 # Renders activation-functions.png: six common activation functions.
+# Based on a figure in Algorithms for Decision Making by Kochenderfer, Wheeler,
+# and Wray (https://algorithmsbook.com).
 #
 #   julia activation-functions.jl     (needs Plots and LaTeXStrings in the default environment)
 
@@ -23,5 +25,7 @@ ps = map(enumerate(fs)) do (i, (name, formula, f))
          xlabel=(i > 3 ? L"x" : ""), xformatter=(i > 3 ? :auto : _ -> ""),
          yformatter=(i % 3 == 1 ? :auto : _ -> ""))
 end
-plot(ps...; layout=(2, 3), size=(760, 470), dpi=200, margin=2Plots.mm)
+note = plot(; framestyle=:none, legend=false, xlims=(0, 1), ylims=(0, 1),
+            annotations=(1, 0.5, text("Based on Algorithms for Decision Making (algorithmsbook.com)", 7, :gray40, :right)))
+plot(ps..., note; layout=@layout([grid(2, 3); n{0.04h}]), size=(760, 490), dpi=200, margin=2Plots.mm)
 savefig(joinpath(@__DIR__, "activation-functions.png"))
