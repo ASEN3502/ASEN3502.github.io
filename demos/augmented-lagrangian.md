@@ -69,10 +69,15 @@ lecture: 170-augmented-lagrangian
       <input type="range" id="op-i" min="0" max="0" step="1" value="0"></label>
   </div>
   <div class="op-controls op-radios">
-    <span>contours:</span>
+    <span>plot:</span>
     <label><input type="radio" name="op-c" value="LA" checked> \(\hat f(\vec{x};\, \vec{\lambda}_k, \mu_k)\)</label>
     <label><input type="radio" name="op-c" value="f"> \(f(\vec{x})\)</label>
     <label><input type="checkbox" id="op-obs" checked> circular obstacle (\(g_5\))</label>
+  </div>
+  <div class="op-controls op-radios">
+    <span>view:</span>
+    <label><input type="radio" name="op-v" value="2d" checked> contour</label>
+    <label><input type="radio" name="op-v" value="3d"> 3D</label>
     <button type="button" id="op-reset" class="op-btn">reset zoom</button>
   </div>
   <div class="op-note" id="op-note"></div>
@@ -231,6 +236,59 @@ lecture: 170-augmented-lagrangian
   var circ1 = [], circ2 = [];
   for (var t = 0; t <= 100; t++) { var th = 2 * Math.PI * t / 100; circ1.push(OBS[0] + ROBS * Math.cos(th)); circ2.push(OBS[1] + ROBS * Math.sin(th)); }
 
+  // ---- 3D surface plot ------------------------------------------------------
+  var ZCAP = 500, STRIDE = 2, CAM = { eye: { x: -0.9, y: -1.9, z: 1.1 } };   // z axis stops at ZCAP: the penalty walls go far higher
+  var s1 = g1.filter(function (v, j) { return j % STRIDE === 0; }), s2 = g2.filter(function (v, j) { return j % STRIDE === 0; });
+  function drawMain3(it, k, i, which) {
+    var c = it[k], cur = c.path[i], n = c.path.length - 1;
+    var fun = which === 'f' ? f : function (x) { return fhat(x, c.lam, c.mu); };
+    var col = which === 'f' ? '#123f63' : '#b06a00', name = which === 'f' ? 'f' : 'f̂';
+    function lift(p) { var v = fun(p); return v > ZCAP ? null : v; }   // off the top of the plot: leave a gap
+    function curve(xs, ys, o) {
+      var t = { type: 'scatter3d', mode: 'lines', x: xs, y: ys, hoverinfo: 'skip',
+                z: xs.map(function (x, j) { return lift([x, ys[j]]); }) };
+      for (var key in o) t[key] = o[key];
+      return t;
+    }
+    function pts(ps, o) { return curve(ps.map(function (p) { return p[0]; }), ps.map(function (p) { return p[1]; }), o); }
+    var pad1 = [], pad2 = [], NE = 40;
+    [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(function (e) {
+      for (var j = 0; j <= NE; j++) {
+        pad1.push((e[0] + (e[2] - e[0]) * j / NE) * W / 2); pad2.push((e[1] + (e[3] - e[1]) * j / NE) * H / 2);
+      }
+    });
+    var traces = [
+      { type: 'surface', x: s1, y: s2, showscale: false, opacity: 0.9,
+        z: s2.map(function (y) { return s1.map(function (x) { return fun([x, y]); }); }),
+        surfacecolor: s2.map(function (y) { return s1.map(function (x) { return Math.max.apply(null, gvec([x, y])) > 0 ? 1 : 0; }); }),
+        cmin: 0, cmax: 1, colorscale: [[0, col], [1, '#c98a8a']],
+        contours: { z: { show: true, start: 0, end: ZCAP, size: 25, color: 'rgba(255,255,255,.55)', width: 1 } },
+        lighting: { ambient: 0.75, diffuse: 0.6, specular: 0.05 },
+        hovertemplate: 'x %{x:.2f}, y %{y:.2f}<br>' + name + ' %{z:.3f}<extra></extra>' },
+      curve(pad1, pad2, { name: 'landing pad', line: { color: '#2a7a3b', width: 5 } }),
+      curve(HASOBS ? circ1 : [], HASOBS ? circ2 : [], { name: 'obstacle', visible: HASOBS, line: { color: '#c02a2a', width: 5 } }),
+      pts([ROCKET], { mode: 'markers', name: 'rocket (x₀, y₀)', marker: { size: 6, color: '#123f63', symbol: 'diamond' } }),
+      pts(c.path.slice(0, i + 1), { mode: 'lines+markers', name: 'inner Newton steps', hoverinfo: 'all',
+        line: { color: '#2a7a3b', width: 3 }, marker: { size: 3, color: '#2a7a3b' },
+        hovertemplate: 'inner step %{pointNumber}<br>x %{x:.3f}, y %{y:.3f}<br>' + name + ' %{z:.3f}<extra></extra>' }),
+      pts(it.slice(0, i === n ? k + 1 : k).map(function (r) { return r.x; }), { mode: 'lines+markers', name: 'outer iterates x_k*', hoverinfo: 'all',
+        line: { color: '#7b3fa0', width: 4 }, marker: { size: 4, color: '#7b3fa0' },
+        hovertemplate: 'k = %{pointNumber}<br>x %{x:.4f}, y %{y:.4f}<extra></extra>' }),
+      pts([cur], { mode: 'markers', showlegend: false,
+        marker: { size: 7, color: i === n ? '#7b3fa0' : '#2a7a3b', line: { color: '#fff', width: 1.5 } } }),
+      pts([XSTAR], { mode: 'markers', name: 'x*', marker: { size: 5, color: '#2a7a3b', symbol: 'cross' } })
+    ];
+    var layout = {
+      margin: { l: 0, r: 0, t: 0, b: 70 }, paper_bgcolor: 'rgba(0,0,0,0)',
+      scene: { xaxis: { title: 'x', range: [X1L, X1R] }, yaxis: { title: 'y', range: [X2L, X2R] },
+               zaxis: { title: name, range: [0, ZCAP] },
+               aspectmode: 'manual', aspectratio: { x: 1.7, y: 1, z: 0.9 }, camera: CAM },
+      legend: { orientation: 'h', x: 0, y: -0.02, yanchor: 'top' },
+      uirevision: 'keep3d'
+    };
+    Plotly.react('op-plot', traces, layout, PLOTOPTS);
+  }
+
   function drawMain(it, k, i, which) {
     var c = it[k], z = [], zt = [], cur = c.path[i], n = c.path.length - 1;
     var fun = which === 'f' ? f : function (x) { return fhat(x, c.lam, c.mu); };
@@ -330,7 +388,7 @@ lecture: 170-augmented-lagrangian
     lastK = k;
     var i = Math.min(+isl.value, n);
     $('op-iv').textContent = i; $('op-nv').textContent = n;
-    drawMain(it, k, i, which);
+    (is3d() ? drawMain3 : drawMain)(it, k, i, which);
     drawConv(it, k);
     drawTable(it, k);
     var active = CONS.map(function (cc, j) { return j; }).filter(function (j) { return c.lam[j] + c.mu * c.g[j] > 0; });
@@ -347,10 +405,11 @@ lecture: 170-augmented-lagrangian
       (rho > 1 ? ', μ<sub>k+1</sub> = <b>' + fmtMu(c.mu * rho) + '</b>.' : '.') + ' λ* = (' + LSTAR.join(', ') + ').';
   }
   var lastK = -1;
+  function is3d() { return document.querySelector('input[name=op-v]:checked').value === '3d'; }
   ['op-m', 'op-r', 'op-k', 'op-i', 'op-obs'].forEach(function (id) { $(id).addEventListener('input', update); });
-  document.querySelectorAll('input[name=op-c]').forEach(function (el) { el.addEventListener('change', update); });
+  document.querySelectorAll('input[name=op-c], input[name=op-v]').forEach(function (el) { el.addEventListener('change', update); });
   $('op-reset').addEventListener('click', function () {
-    Plotly.relayout('op-plot', { 'xaxis.autorange': true, 'yaxis.autorange': true }).then(update);
+    Plotly.relayout('op-plot', is3d() ? { 'scene.camera': CAM } : { 'xaxis.autorange': true, 'yaxis.autorange': true }).then(update);
   });
   update();
 })();
