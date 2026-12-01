@@ -25,7 +25,7 @@ lecture: 170-augmented-lagrangian
   </details>
 
   <p>The landing problem from last lecture: a rocket at
-  \((x_0, y_0) = (-18, -4)\) picks the closest point on a \(20 \times 15\)
+  \((x_0, y_0) = (-16, -1)\) picks the closest point on a \(20 \times 15\)
   pad centered at the origin, avoiding a circular obstacle of radius 5 at
   \((-10, 0)\).</p>
   \[ \begin{aligned}
@@ -35,10 +35,10 @@ lecture: 170-augmented-lagrangian
        \le \vec{0}
      \end{aligned} \]
   <p>Without the obstacle the solution is the nearest pad point
-  \(\vec{x}^* = (-10, -4)\) with one active constraint, \(\lambda_1^* = 16\).
+  \(\vec{x}^* = (-10, -1)\) with one active constraint, \(\lambda_1^* = 12\).
   That point is inside the obstacle, so with it the solution moves to
   \(\vec{x}^* = (-10, -5)\) with two active constraints,
-  \(\lambda_1^* = 16\) and \(\lambda_5^* = 0.2\); the other multipliers
+  \(\lambda_1^* = 12\) and \(\lambda_5^* = 0.8\); the other multipliers
   are zero.</p>
 
   <p>Augmented Lagrangian with the inequalities folded in through the
@@ -64,7 +64,7 @@ lecture: 170-augmented-lagrangian
   </div>
   <div class="op-controls">
     <label><span>outer loop iteration \(k\) = <b id="op-kv">0</b></span>
-      <input type="range" id="op-k" min="0" max="12" step="1" value="0"></label>
+      <input type="range" id="op-k" min="0" max="40" step="1" value="0"></label>
     <label><span>inner optimization step \(i\) = <b id="op-iv">0</b> of <b id="op-nv">0</b></span>
       <input type="range" id="op-i" min="0" max="0" step="1" value="0"></label>
   </div>
@@ -138,7 +138,7 @@ lecture: 170-augmented-lagrangian
   var PLOTOPTS = { displayModeBar: false, responsive: true };
 
   // ---- problem (landing_point.m from the constrained optimization lecture) ----
-  var W = 20, H = 15, ROCKET = [-18, -4], OBS = [-10, 0], ROBS = 5;
+  var W = 20, H = 15, ROCKET = [-16, -1], OBS = [-10, 0], ROBS = 5;
   function f(x) { return Math.pow(x[0] - ROCKET[0], 2) + Math.pow(x[1] - ROCKET[1], 2); }
   function gradf(x) { return [2 * (x[0] - ROCKET[0]), 2 * (x[1] - ROCKET[1])]; }
   var ALLCONS = [
@@ -155,8 +155,10 @@ lecture: 170-augmented-lagrangian
     HASOBS = obstacle;
     CONS = obstacle ? ALLCONS : ALLCONS.slice(0, 4);
     NC = CONS.length;
-    XSTAR = obstacle ? [-10, -5] : [-10, -4];
-    LSTAR = obstacle ? [16, 0, 0, 0, 0.2] : [16, 0, 0, 0];
+    // the rocket's projection onto the pad edge is inside the obstacle, so with it x* slides down the edge to the circle
+    var l1 = 2 * (-W / 2 - ROCKET[0]);
+    XSTAR = obstacle ? [-W / 2, -ROBS] : [-W / 2, ROCKET[1]];
+    LSTAR = obstacle ? [l1, 0, 0, 0, 1 + ROCKET[1] / ROBS] : [l1, 0, 0, 0];
     FSTAR = f(XSTAR);
     GMASK = g2.map(function (y) { return g1.map(function (x) {
       return Math.max.apply(null, gvec([x, y])) > 0 ? 1 : 0; }); });
@@ -214,7 +216,7 @@ lecture: 170-augmented-lagrangian
     return { x: x, path: path };
   }
 
-  var KMAX = 12;
+  var KMAX = 40;                            // keep in sync with the op-k slider max
   function run(mu0, rho) {
     var it = [], lam = CONS.map(function () { return 0; }), mu = mu0, x = XINIT;
     for (var k = 0; k <= KMAX; k++) {
@@ -358,7 +360,7 @@ lecture: 170-augmented-lagrangian
     ];
     var layout = {
       margin: { l: 55, r: 10, t: 10, b: 40 }, paper_bgcolor: 'rgba(0,0,0,0)',
-      xaxis: { title: 'outer iteration k', dtick: 1, range: [-0.3, KMAX + 0.3] },
+      xaxis: { title: 'outer iteration k', dtick: 5, range: [-0.3, KMAX + 0.3] },
       yaxis: { type: 'log', range: [-10.2, 1.5], title: 'error', exponentformat: 'power' },
       legend: { x: 0.02, y: 0.02, xanchor: 'left', yanchor: 'bottom' },
       shapes: [{ type: 'line', x0: k, x1: k, y0: 0, y1: 1, yref: 'paper', line: { color: '#999', width: 1, dash: 'dot' } }]
@@ -399,10 +401,10 @@ lecture: 170-augmented-lagrangian
       '‖∇f̂‖ = <b>' + Math.hypot(gcur[0], gcur[1]).toExponential(2) + '</b>.';
     $('op-note').innerHTML = inner + ' k = ' + k + ': μ<sub>k</sub> = <b>' + fmtMu(c.mu) + '</b>, λ<sub>k</sub> = (' + c.lam.map(function (l) { return fmt(l, 3); }).join(', ') + '). ' +
       'Newton converged in ' + (c.path.length - 1) + ' steps to x<sub>k</sub>* = (<b>' + fmt(c.x[0], 4) + '</b>, <b>' + fmt(c.x[1], 4) + '</b>), ' +
-      feas + '; f = <b>' + fmt(f(c.x), 4) + '</b> vs f* = ' + FSTAR + '. ' +
+      feas + '; f = <b>' + fmt(f(c.x), 4) + '</b> vs f* = ' + +fmt(FSTAR, 4) + '. ' +
       'Penalized (ḡ<sub>j</sub> = g<sub>j</sub>): ' + (active.length ? active.map(function (j) { return CONS[j].name; }).join(', ') : 'none') + '. ' +
       'Update: λ<sub>k+1</sub> = (' + lamnext.map(function (l) { return fmt(l, 3); }).join(', ') + ')' +
-      (rho > 1 ? ', μ<sub>k+1</sub> = <b>' + fmtMu(c.mu * rho) + '</b>.' : '.') + ' λ* = (' + LSTAR.join(', ') + ').';
+      (rho > 1 ? ', μ<sub>k+1</sub> = <b>' + fmtMu(c.mu * rho) + '</b>.' : '.') + ' λ* = (' + LSTAR.map(function (l) { return +fmt(l, 3); }).join(', ') + ').';
   }
   var lastK = -1;
   function is3d() { return document.querySelector('input[name=op-v]:checked').value === '3d'; }
