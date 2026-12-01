@@ -30,9 +30,9 @@ lecture: 170-augmented-lagrangian
   \((-10, 0)\).</p>
   \[ \begin{aligned}
      \underset{\vec{x}}{\text{minimize}} &\quad f(\vec{x}) = (x - x_0)^2 + (y - y_0)^2 \\
-     \text{subject to} &\quad g_1 = -10 - x \le 0, \quad g_2 = x - 10 \le 0, \quad
-                              g_3 = -7.5 - y \le 0, \quad g_4 = y - 7.5 \le 0, \\
-                       &\quad g_5 = 5^2 - (x + 10)^2 - y^2 \le 0
+     \text{subject to} &\quad \vec{g}(\vec{x}) =
+       \begin{bmatrix} -10 - x \\ x - 10 \\ -7.5 - y \\ y - 7.5 \\ 5^2 - (x + 10)^2 - y^2 \end{bmatrix}
+       \le \vec{0}
      \end{aligned} \]
   <p>Without the obstacle the solution is the nearest pad point
   \(\vec{x}^* = (-10, -4)\) with one active constraint, \(\lambda_1^* = 16\).
@@ -46,14 +46,14 @@ lecture: 170-augmented-lagrangian
   (<a href="https://mdobook.github.io/html/constrained/#augmented-lagrangian"><em>Engineering
   Design Optimization</em></a> by Martins and Ning, CC BY-NC-SA,
   Eqs. 5.53&ndash;5.54):</p>
-  \[ \hat f(\vec{x};\, \vec{\lambda}, \mu) = f(\vec{x}) + \vec{\lambda}^\mathsf{T} \bar g(\vec{x})
-       + \frac{\mu}{2}\, \|\bar g(\vec{x})\|_2^2, \qquad
+  \[ \hat f(\vec{x};\, \vec{\lambda}, \mu) = f(\vec{x}) + \vec{\lambda}^\mathsf{T} \vec{\bar g}(\vec{x})
+       + \frac{\mu}{2}\, \|\vec{\bar g}(\vec{x})\|_2^2, \qquad
      \bar g_j(\vec{x}) = \begin{cases} g_j(\vec{x}) & g_j(\vec{x}) \ge -\lambda_j/\mu \\
                                         -\lambda_j/\mu & \text{otherwise} \end{cases} \]
   <p>Each outer iteration \(k\) minimizes \(\hat f\) with Newton's method,
   started from the previous minimizer (the first from the pad center), then
   updates</p>
-  \[ \vec{\lambda}_{k+1} = \vec{\lambda}_k + \mu_k\, \bar g(\vec{x}_k^*),
+  \[ \vec{\lambda}_{k+1} = \vec{\lambda}_k + \mu_k\, \vec{\bar g}(\vec{x}_k^*),
      \qquad \mu_{k+1} = \rho\, \mu_k . \]
 
   <div class="op-controls">
