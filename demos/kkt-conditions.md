@@ -1,11 +1,11 @@
 ---
-title: KKT Stationarity
+title: KKT Conditions
 parent: Demos
 nav_order: 15.5
 lecture: 160-constrained-optimization
 ---
 
-# Optimization: KKT Stationarity
+# Optimization: KKT Conditions
 
 {::nomarkdown}
 <div id="kk-demo" class="kk-demo">
