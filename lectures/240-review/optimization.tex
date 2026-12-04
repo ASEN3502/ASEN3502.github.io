@@ -218,6 +218,7 @@
                     \[ \text{solve } H(\vec{x}_k)\,\vec{p} = -\nabla f(\vec{x}_k),
                        \quad \vec{x}_{k+1} = \vec{x}_k + \alpha\,\vec{p} \]
             \end{itemize}
+            \figurehere
             \pause
 
             \medskip
@@ -226,6 +227,7 @@
             but will not be on the exam.
         \end{column}
         \begin{column}{0.48\textwidth}
+            \showfigure
             \centering
             \begin{tikzpicture}
                 \begin{axis}[width=6.4cm, height=6.4cm,
@@ -264,7 +266,7 @@
             $\vec{p}$ \; ($\nabla f(\vec{x})^T \vec{p} < 0$)
 
             \medskip
-            \pause
+            \figurehere
             \textbf{Armijo (sufficient decrease) condition:}
             \[ f(\vec{x} + \alpha\,\vec{p}) \leq
                f(\vec{x}) + \mu_1\,\alpha\,\nabla f(\vec{x})^T \vec{p} \]
@@ -279,6 +281,7 @@
             ($\alpha_\text{init} = 1$ for Newton's)
         \end{column}
         \begin{column}{0.5\textwidth}
+            \showfigure
             \centering
             \begin{tikzpicture}
                 \begin{axis}[axis lines=left, axis line style={thick},
@@ -367,8 +370,10 @@
             \[ \mathcal{L}(\vec{x}, \vec{\lambda}, \vec{\sigma}) =
                f(\vec{x}) + \vec{\lambda}^T \vec{h}(\vec{x})
                + \vec{\sigma}^T \vec{g}(\vec{x}) \]
+            \figurehere
         \end{column}
         \begin{column}{0.42\textwidth}
+            \showfigure
             \centering
             {\scriptsize minimize $x^2$ subject to $1 - x \leq 0$}
 

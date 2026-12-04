@@ -311,7 +311,7 @@
             \textbf{Explicit Euler}
             \[ x_{i+1} = x_i + f(t_i, x_i)\,h \]
 
-            \pause
+            \figurehere
             \textbf{Implicit Euler}
             \[ x_{i+1} = x_i + f(t_{i+1}, x_{i+1})\,h \]
 
@@ -321,6 +321,7 @@
             \[ x_{i+1} - x_i - f(t_{i+1}, x_{i+1})\,h = 0 \]
         \end{column}
         \begin{column}{0.48\textwidth}
+            \showfigure
             \centering
             \begin{tikzpicture}
                 \begin{axis}[odeaxis, width=7.2cm, height=6cm,
@@ -490,7 +491,7 @@
                        \frac{dz}{dx} = -h'(T_\infty - T) \]
                 \pause
                 \item Guess the missing initial condition $z(0)$
-                \pause
+                \figurehere
                 \item Solve the initial value problem (e.g.\ RK4) to get
                     $T(L)$
                 \pause
@@ -504,6 +505,7 @@
             \[ T(L;\, z(0)) - T_b = 0 \]
         \end{column}
         \begin{column}{0.48\textwidth}
+            \showfigure
             \centering
             \begin{tikzpicture}
                 \begin{axis}[odeaxis, width=7cm, height=6cm,

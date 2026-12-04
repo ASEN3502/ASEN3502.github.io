@@ -123,7 +123,7 @@
             \[ \text{RMSE}_\text{test} = \sqrt{\frac{1}{n}
                \sum_{i \in \text{test}} (\hat{y}_i - y_i)^2} \]
             \normalsize
-            \pause
+            \figurehere
             We really want $\text{RMSE}_\text{test}$ to be low, but the
             optimizer sees only the training data, so a constant danger is
             \textbf{overfitting}.
@@ -135,6 +135,7 @@
             \textbf{Overfit:} test error much higher than train error
         \end{column}
         \begin{column}{0.44\textwidth}
+            \showfigure
             \centering
             \begin{tikzpicture}
                 \begin{semilogyaxis}[regaxis, width=6.8cm, height=6cm,
