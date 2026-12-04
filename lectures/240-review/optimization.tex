@@ -1,0 +1,484 @@
+% Plot data for the multidimensional slide: julia optimization.jl
+
+\begin{frame}{Unconstrained Optimization}
+    \begin{columns}[c]
+        \begin{column}{0.3\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \node (p) {$\underset{\vec{x}}{\text{minimize}} \quad f(\vec{x})$};
+                \draw[<-, gray] ([xshift=-2.05em]p.south) -- ++(0,-0.5)
+                    node[below, font=\scriptsize, text=black, align=center]
+                    {design\\variables};
+                \draw[<-, gray] ([xshift=2.4em]p.south) -- ++(0,-0.5)
+                    node[below, font=\scriptsize, text=black, align=center]
+                    {objective\\function};
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.68\textwidth}
+            \footnotesize
+            \begin{itemize}
+                \item $x^*$ is a \textbf{global minimum} if
+                    $f(x^*) \leq f(x) \;\; \forall x \in D$
+                \pause
+                \item $x^*$ is a \textbf{local minimum} if
+                    $f(x^*) \leq f(x) \;\; \forall x$ in a neighborhood of
+                    $x^*$ within $D$
+                \pause
+                \item $x^*$ is a \textbf{strong local minimum} if
+                    $f(x^*) < f(x) \;\; \forall x \neq x^*$ in a
+                    neighborhood of $x^*$ within $D$ \\
+                    (a local minimum that is not strong is \textbf{weak})
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \pause
+    \vfill
+    \centering
+    \begin{tikzpicture}[x=1.55cm, y=1.05cm, font=\scriptsize]
+        \draw[->, thick] (-0.2,0) -- (8.3,0) node[right] {$x$};
+        \draw[->, thick] (-0.2,0) -- (-0.2,3.1) node[above] {$f(x)$};
+        \draw[blue!80!black, very thick]
+            (0,2.9) .. controls (0.5,2.1) and (0.6,1.2) .. (1,1.2)
+            .. controls (1.4,1.2) and (1.6,2.2) .. (2,2.2)
+            .. controls (2.5,2.2) and (2.7,0.4) .. (3.2,0.4)
+            .. controls (3.7,0.4) and (3.9,1.5) .. (4.4,1.5)
+            .. controls (4.8,1.5) and (4.9,2.4) .. (5.3,2.4)
+            .. controls (5.6,2.4) and (5.7,1.0) .. (6,1.0) -- (7,1.0)
+            .. controls (7.3,1.0) and (7.5,2.2) .. (7.9,2.9);
+        \foreach \x/\y in {1/1.2, 2/2.2, 3.2/0.4, 4.4/1.5, 5.3/2.4}
+            \fill[red] (\x,\y) circle (2pt);
+        \draw[red, line width=2.4pt, line cap=round] (6,1.0) -- (7,1.0);
+        \node[below, align=center] at (1,1.15) {strong\\local min};
+        \node[above] at (2,2.25) {local max};
+        \node[below, align=center] at (3.2,0.35) {\textbf{global min}};
+        \node[below right, align=left] at (4.45,1.5) {neither\\(inflection)};
+        \node[above] at (5.3,2.45) {local max};
+        \node[below, align=center] at (6.5,0.95) {weak\\local minima};
+        \node[red, anchor=west] at (0.5,3.1) {stationary points: $f'(x) = 0$};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Unconstrained Optimization}
+    Optimality conditions for a $C^2$ function \quad
+    {\small (scalar case in parentheses)}
+
+    \bigskip
+    \renewcommand{\arraystretch}{1.6}
+    \begin{tabular}{@{}lll@{}}
+        \textbf{FONC} (first-order necessary) &
+            $\nabla f(\vec{x}^*) = \vec{0}$ & $\big(f'(x^*) = 0\big)$ \\
+        \textbf{SONC} (second-order necessary) &
+            $H(\vec{x}^*)$ is positive semi-definite &
+            $\big(f''(x^*) \geq 0\big)$
+    \end{tabular}
+
+    \bigskip
+    \pause
+    Every local minimum satisfies both, but they are not enough to guarantee
+    one: $f(x) = x^3$ satisfies both at $x = 0$.
+
+    \pause
+    \vfill
+    Second-order \textbf{sufficient} conditions:
+    \[ \nabla f(\vec{x}^*) = \vec{0} \;\text{ and }\;
+       H(\vec{x}^*) \text{ positive definite}
+       \quad\Rightarrow\quad \vec{x}^* \text{ is a strong local minimum} \]
+    \[ \big( f'(x^*) = 0 \text{ and } f''(x^*) > 0 \big) \]
+\end{frame}
+
+% small surface plot for the Hessian slide (defined outside the frame: # is
+% not allowed inside a non-fragile frame)
+\newcommand{\surfplot}[1]{%
+    \begin{tikzpicture}
+        \begin{axis}[hide axis, width=3.6cm, height=3.6cm,
+                view={30}{30}, colormap/viridis]
+            \addplot3[surf, samples=11, domain=-1:1] {#1};
+        \end{axis}
+    \end{tikzpicture}}
+
+\begin{frame}{Unconstrained Optimization}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \small
+            \textbf{Hessian} (always symmetric for a $C^2$ function)
+            \[ H(\vec{x}) = \begin{bmatrix}
+                \frac{\partial^2 f}{\partial x_1^2} & \cdots &
+                    \frac{\partial^2 f}{\partial x_1 \partial x_n} \\
+                \vdots & \ddots & \vdots \\
+                \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots &
+                    \frac{\partial^2 f}{\partial x_n^2}
+            \end{bmatrix} \]
+            A symmetric matrix $H$ is
+            \begin{itemize}
+                \item \textbf{positive definite} if
+                    $\vec{x}^T H \vec{x} > 0 \;\; \forall \vec{x} \neq \vec{0}$
+                    \\ (all eigenvalues $> 0$)
+                \pause
+                \item \textbf{positive semi-definite} if
+                    $\vec{x}^T H \vec{x} \geq 0 \;\; \forall \vec{x} \neq \vec{0}$
+                    \\ (all eigenvalues $\geq 0$)
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+          \pause
+            \centering
+            \scriptsize
+            \begin{tabular}{@{}c@{}c@{}c@{}}
+                \surfplot{x^2 + y^2} & \surfplot{-x^2 - y^2} &
+                    \surfplot{x^2 - y^2} \\
+                positive & negative & indefinite: \\
+                definite: bowl & definite: hilltop & saddle
+            \end{tabular}
+
+            \bigskip
+            \raggedright
+            Symmetric $2 \times 2$,
+            $A = \begin{bmatrix} a & b \\ b & d \end{bmatrix}$:\\[0.5ex]
+            pos.\ definite $\iff$ $a > 0$ and $\det A > 0$\\
+            pos.\ semi-definite $\iff$ $a \geq 0$, $d \geq 0$, $\det A \geq 0$
+
+            \medskip
+            Diagonal $D = \begin{bmatrix} d_1 & \cdots & 0 \\
+                \vdots & \ddots & \vdots \\ 0 & \cdots & d_n \end{bmatrix}$:\\[0.5ex]
+            pos.\ definite $\iff$ all $d_i > 0$\\
+            pos.\ semi-definite $\iff$ all $d_i \geq 0$
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Unconstrained Optimization: Scalar}
+    \begin{columns}[c]
+        \begin{column}{0.6\textwidth}
+            \textbf{Zeroth order:} uses only $f(x)$ evaluations
+            \begin{itemize}
+                \item Golden section search: keeps a bracket like
+                    bisection, but uses 2 points in the interior of the
+                    bracket
+            \end{itemize}
+            \pause
+
+            \medskip
+            \textbf{First order:} uses $f'(x)$ evaluations (and possibly
+            $f(x)$)
+            \begin{itemize}
+                \item Find roots of $f'(x)$ with incremental search,
+                    bisection, or secant
+            \end{itemize}
+            \pause
+
+            \medskip
+            \textbf{Second order:} uses $f''(x)$ evaluations (and possibly
+            $f'(x)$ and $f(x)$)
+            \begin{itemize}
+                \item Find roots of $f'(x)$ with Newton-Raphson
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[axis lines=middle, axis line style={thick},
+                        width=6cm, height=5cm, xmin=0, xmax=4.3,
+                        ymin=-0.6, ymax=3.4, xtick=\empty, ytick=\empty,
+                        clip=false, title={Golden section search},
+                        title style={font=\scriptsize}]
+                    \addplot[blue!80!black, very thick, domain=0.3:4, samples=60]
+                        {0.6*(x - 2.6)^2 + 0.4 + 0.15*x};
+                    % bracket [0.5, 3.8] and its two interior points
+                    \foreach \x/\l in {0.5/x_l, 1.76/x_2, 2.54/x_1, 3.8/x_u} {
+                        \edef\temp{
+                            \noexpand\draw[gray, dashed] (axis cs:\x,0) --
+                                (axis cs:\x,{0.6*(\x - 2.6)^2 + 0.4 + 0.15*\x});
+                            \noexpand\fill[red] (axis cs:\x,{0.6*(\x - 2.6)^2 + 0.4 + 0.15*\x})
+                                circle (1.8pt);
+                            \noexpand\node[font=\noexpand\scriptsize, below] at
+                                (axis cs:\x,0) {$\l$};
+                        }\temp
+                    }
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Unconstrained Optimization: Multidimensional}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            \small
+            3 algorithms we focused on:
+            \begin{itemize}
+                \item \textcolor{red!80!black}{\textbf{Gradient descent}}
+                    \[ \vec{x}_{k+1} = \vec{x}_k - \alpha \nabla f(\vec{x}_k) \]
+                \pause
+                \item \textcolor{green!45!black}{\textbf{Adam}}: gradient
+                    descent with decaying momentum and a step scaled by the
+                    decaying squared gradient
+                \pause
+                \item \textcolor{blue}{\textbf{Newton's method}}
+                    \[ \text{solve } H(\vec{x}_k)\,\vec{p} = -\nabla f(\vec{x}_k),
+                       \quad \vec{x}_{k+1} = \vec{x}_k + \alpha\,\vec{p} \]
+            \end{itemize}
+            \pause
+
+            \medskip
+            \footnotesize
+            Quasi-Newton and conjugate gradient were mentioned in class,
+            but will not be on the exam.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.4cm, height=6.4cm,
+                        xmin=-2, xmax=2, ymin=-1, ymax=3,
+                        xlabel={$x_1$}, ylabel={$x_2$},
+                        tick label style={font=\tiny},
+                        label style={font=\scriptsize},
+                        legend style={font=\tiny, at={(0.5,-0.17)},
+                            anchor=north, legend cell align=left,
+                            draw=none, row sep=-2pt}]
+                    \addplot[gray!70, thin, empty line=jump, forget plot]
+                        table[col sep=comma] {opt-rosenbrock-contours.csv};
+                    \addplot[green!45!black, thick] table[col sep=comma]
+                        {opt-path-adam.csv};
+                    \addlegendentry{Adam, $\alpha = 0.2$: 2000 iterations}
+                    \addplot[blue, thick, mark=*, mark size=1pt]
+                        table[col sep=comma] {opt-path-newton.csv};
+                    \addlegendentry{Newton's with Armijo backtracking: 12 iterations}
+                    % drawn last so it sits on top of the other paths
+                    \addplot[red!80!black, thick] table[col sep=comma]
+                        {opt-path-gd.csv};
+                    \addlegendentry{gradient descent, $\alpha = 0.001$: 2000 iterations (not there yet)}
+                    \addplot[only marks, mark=star, mark size=3pt, black,
+                        forget plot] coordinates {(1,1)};
+                    \node[font=\tiny, below] at (axis cs:1.6,-0.6) {$\vec{x}_0$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Unconstrained Optimization: Armijo Backtracking}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            Choose the step size $\alpha$ along a descent direction
+            $\vec{p}$ \; ($\nabla f(\vec{x})^T \vec{p} < 0$)
+
+            \medskip
+            \pause
+            \textbf{Armijo (sufficient decrease) condition:}
+            \[ f(\vec{x} + \alpha\,\vec{p}) \leq
+               f(\vec{x}) + \mu_1\,\alpha\,\nabla f(\vec{x})^T \vec{p} \]
+
+            \pause
+            \textbf{Backtracking:} start at $\alpha_\text{init}$; while
+            Armijo fails, $\alpha \leftarrow \rho\,\alpha$
+
+            \bigskip
+            \pause
+            Improves both gradient descent and Newton's method
+            ($\alpha_\text{init} = 1$ for Newton's)
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[axis lines=left, axis line style={thick},
+                        width=7.6cm, height=6.2cm,
+                        xmin=0, xmax=1.18, ymin=0.6, ymax=3.4,
+                        xlabel={$\alpha$}, xtick={0.5,1},
+                        xticklabels={$\rho\,\alpha_\text{init}$, $\alpha_\text{init}$},
+                        ytick=\empty, tick label style={font=\scriptsize},
+                        label style={font=\scriptsize}, clip=false]
+                    % f along p: 2 - 3a + 4a^2;  Armijo line with mu_1 = 0.3
+                    \addplot[blue!80!black, very thick, domain=0:1.08]
+                        {2 - 3*x + 4*x^2};
+                    \addplot[orange!85!black, thick, domain=0:1.08]
+                        {2 - 0.9*x};
+                    \addplot[gray, dashed, domain=0:0.28] {2 - 3*x};
+                    \addplot[only marks, mark=*, red] coordinates {(1,3)};
+                    \addplot[only marks, mark=*, green!50!black] coordinates
+                        {(0.5,1.5)};
+                    \node[font=\scriptsize, blue!80!black, left] at
+                        (axis cs:0.97,2.75) {$f(\vec{x} + \alpha\vec{p})$};
+                    \node[font=\scriptsize, orange!85!black, below] at
+                        (axis cs:0.86,1.0) {$f(\vec{x}) + \mu_1 \alpha \nabla f^T \vec{p}$};
+                    \node[font=\scriptsize, gray, left] at
+                        (axis cs:0.25,1.05) {slope $\nabla f^T \vec{p}$};
+                    \node[font=\scriptsize, red, right] at (axis cs:1.02,3) {fails};
+                    \node[font=\scriptsize, green!50!black, above] at
+                        (axis cs:0.5,1.62) {accepted};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Constrained Optimization}
+    \centering
+    \begin{tikzpicture}
+        \node (p) {$\begin{aligned}
+            \underset{\vec{x}}{\text{minimize}} \quad & f(\vec{x}) \\
+            \text{subject to} \quad & \vec{h}(\vec{x}) = \vec{0} \\
+            & \vec{g}(\vec{x}) \leq \vec{0}
+        \end{aligned}$};
+        \node[right=1.2cm of p.north east, anchor=north west, yshift=-0.3em]
+            (a) {objective function};
+        \node[below=0.45em of a.south west, anchor=north west]
+            (b) {equality constraints};
+        \node[below=0.45em of b.south west, anchor=north west]
+            (c) {inequality constraints};
+        \node[left=1.2cm of p.west, align=center] (d) {design\\variables};
+        \foreach \n in {a, b, c}
+            \draw[->, gray] (\n.west) -- ++(-1.0,0);
+        \draw[->, gray] (d.east) -- ++(1.0,0.25);
+    \end{tikzpicture}
+
+    \pause
+    \vfill
+    \raggedright
+    \begin{itemize}
+        \item $\vec{x}$ is \textbf{feasible} if
+            $\vec{h}(\vec{x}) = \vec{0}$ and $\vec{g}(\vec{x}) \leq \vec{0}$
+        \pause
+        \item Inequality constraint $g_j$ is \textbf{active} at $\vec{x}$
+            if $g_j(\vec{x}) = 0$
+    \end{itemize}
+    \vfill
+\end{frame}
+
+\begin{frame}{Constrained Optimization}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \small
+            \textbf{Penalty methods:} minimize
+            $\hat{f}(\vec{x}) = f(\vec{x}) + \pi(\vec{x})$, unconstrained
+            \begin{itemize}
+                \item \textcolor{red!80!black}{Exterior}:
+                    $\pi(\vec{x}) = \frac{\mu}{2} \sum_i h_i(\vec{x})^2
+                    + \frac{\mu}{2} \sum_j \max\big(0, g_j(\vec{x})\big)^2$
+                \pause
+                \item \textcolor{green!45!black}{Interior}:
+                    $\pi(\vec{x}) = -\mu \sum_j \ln\big(-g_j(\vec{x})\big)$
+            \end{itemize}
+            \pause
+
+            \bigskip
+            \textbf{\textcolor{blue}{Method of Lagrange multipliers:}}
+            find a stationary point of
+            \[ \mathcal{L}(\vec{x}, \vec{\lambda}, \vec{\sigma}) =
+               f(\vec{x}) + \vec{\lambda}^T \vec{h}(\vec{x})
+               + \vec{\sigma}^T \vec{g}(\vec{x}) \]
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            {\scriptsize minimize $x^2$ subject to $1 - x \leq 0$}
+
+            \begin{tikzpicture}
+                \begin{axis}[axis lines=left, axis line style={thick},
+                        width=6.4cm, height=5.2cm,
+                        xmin=-0.3, xmax=2.2, ymin=0, ymax=4.2,
+                        xlabel={$x$}, tick label style={font=\tiny},
+                        label style={font=\scriptsize},
+                        legend style={font=\tiny, at={(0.5,-0.22)},
+                            anchor=north, legend cell align=left,
+                            draw=none, row sep=-2pt}]
+                    \fill[gray!20] (axis cs:-0.3,0) rectangle (axis cs:1,4.2);
+                    \addplot[black, very thick, domain=-0.3:2.2] {x^2};
+                    \addlegendentry{$f$ (shaded: infeasible)}
+                    \addplot[red!80!black, thick, domain=-0.3:2.2, samples=120]
+                        {x^2 + 5*max(0, 1 - x)^2};
+                    \addlegendentry{exterior penalty, $\mu = 10$}
+                    % x = 1 + e^t, so the samples crowd toward the boundary
+                    % and the curve runs off the top of the plot
+                    \addplot[green!45!black, thick, domain=-14:0.19,
+                        samples=150, variable=\t]
+                        ({1 + exp(t)}, {(1 + exp(t))^2 - 0.3*t});
+                    \addlegendentry{interior penalty, $\mu = 0.3$}
+                    \addplot[blue, thick, domain=-0.3:2.2] {x^2 + 2*(1 - x)};
+                    \addlegendentry{$\mathcal{L}$ with $\sigma^* = 2$}
+                    \addplot[only marks, mark=star, mark size=3pt, black,
+                        forget plot] coordinates {(1,1)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Constrained Optimization: KKT Conditions}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            First-order necessary conditions for constrained optimization
+
+            \medskip
+            \pause
+            Lagrangian:
+            \[ \mathcal{L}(\vec{x}, \vec{\lambda}, \vec{\sigma}) =
+               f(\vec{x}) + \vec{\lambda}^T \vec{h}(\vec{x})
+               + \vec{\sigma}^T \vec{g}(\vec{x}) \]
+            \pause
+            KKT conditions:
+            \small
+            \[ \begin{aligned}
+                \nabla_{\vec{x}} \mathcal{L}(\vec{x}^*, \vec{\lambda}^*, \vec{\sigma}^*)
+                    &= \vec{0} && \text{(\textbf{stationarity})} \\
+                \vec{h}(\vec{x}^*) &= \vec{0} \\
+                \vec{g}(\vec{x}^*) &\leq \vec{0} \\
+                \vec{\sigma}^* &\geq \vec{0} \\
+                \vec{\sigma}^* \odot \vec{g}(\vec{x}^*) &= \vec{0}
+                    && \text{(\textbf{complementary slackness})}
+            \end{aligned} \]
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            \scalebox{0.82}{\input{kkt-graphic}}
+
+            {\scriptsize New demo: KKT Conditions}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Constrained Optimization: Augmented Lagrangian}
+    \begin{columns}[c]
+        \begin{column}{0.52\textwidth}
+            \footnotesize
+            $\vec{\bar{g}}(\vec{x})$ represents both equality and
+            inequality constraints; $\vec{\bar{\lambda}}$ contains the
+            Lagrange multipliers $\vec{\lambda}$ and $\vec{\sigma}$.
+            \[ \bar{g}_j(\vec{x}) = \begin{cases}
+                h_j(\vec{x}) & \text{if $j$ is an equality constraint} \\
+                g_j(\vec{x}) & \text{if } g_j(\vec{x}) \geq -\bar{\lambda}_j/\mu \\
+                -\bar{\lambda}_j/\mu & \text{otherwise}
+            \end{cases} \]
+            \[ \hat{f}(\vec{x}; \vec{\bar{\lambda}}, \mu) =
+               \underbrace{f(\vec{x}) + \vec{\bar{\lambda}}^T \vec{\bar{g}}(\vec{x})}_{\text{Lagrangian}}
+               + \underbrace{\frac{\mu}{2} \lVert \vec{\bar{g}}(\vec{x}) \rVert_2^2}_{\text{penalty}} \]
+
+            \normalsize
+            \pause
+            \textbf{Key idea:} $\hat{f}$ is the Lagrangian plus a carefully
+            designed penalty. Repeat: minimize $\hat{f}$ (unconstrained),
+            then update the Lagrange multipliers and penalty weight, until
+            the KKT conditions are satisfied.
+        \end{column}
+        \begin{column}{0.46\textwidth}
+          \pause
+            \footnotesize
+            \begin{algorithm}[H]
+                \textbf{Augmented Lagrangian}($f$, $\vec{h}$, $\vec{g}$,
+                    $\vec{x}_0$, $\mu_0$, $\rho$, $E_s$)\;
+                \BlankLine
+                $\vec{x} \leftarrow \vec{x}_0$; \;
+                    $\vec{\bar{\lambda}} \leftarrow \vec{0}$; \;
+                    $\mu \leftarrow \mu_0$\;
+                \While{$\lVert \vec{\bar{g}}(\vec{x}) \rVert > E_s$}{
+                    $\vec{x} \leftarrow \arg\min_{\vec{x}}
+                        \hat{f}(\vec{x}; \vec{\bar{\lambda}}, \mu)$,
+                        starting from $\vec{x}$\;
+                    $\vec{\bar{\lambda}} \leftarrow \vec{\bar{\lambda}}
+                        + \mu\,\vec{\bar{g}}(\vec{x})$\;
+                    $\mu \leftarrow \rho\,\mu$\;
+                }
+                \Return $\vec{x}^* = \vec{x}$\;
+            \end{algorithm}
+        \end{column}
+    \end{columns}
+\end{frame}

@@ -1,0 +1,260 @@
+% Plot data: julia regression.jl
+\pgfplotsset{
+    regaxis/.style={
+        axis lines=left, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        legend style={font=\tiny, draw=none, fill=white, fill opacity=0.8,
+            text opacity=1, legend cell align=left, row sep=-2pt},
+    },
+}
+
+\begin{frame}{Regression}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            Given data $X$, $Y$ and model
+            $\hat{\vec{y}} = m(\vec{x}; \theta)$,
+            \[ \theta^* = \underset{\theta}{\operatorname{argmin}}\, J(\theta) \]
+            Solve for $\theta^*$.
+
+            \bigskip
+            \pause
+            Steps:
+            \begin{enumerate}
+                \item Select a model structure
+                \pause
+                \item Optimize the parameters $\theta$ (\textbf{training})
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[regaxis, width=7.4cm, height=6cm,
+                        xmin=0, xmax=4.1, ymin=-0.4, ymax=2.4,
+                        xlabel={$x$}, ylabel={$y$},
+                        legend style={at={(0.5,-0.24)}, anchor=north},
+                        legend columns=2]
+                    \addplot[only marks, mark=*, black] table[col sep=comma]
+                        {regression-train.csv};
+                    \addlegendentry{training data}
+                    \addplot[only marks, mark=star, mark size=3pt, red, thick]
+                        table[col sep=comma] {regression-test.csv};
+                    \addlegendentry{test data}
+                    \addplot[blue, very thick] table[col sep=comma, x=x, y=cubic]
+                        {regression-fit.csv};
+                    \addlegendentry{model $\hat{y} = m(x; \theta^*)$}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regression: Model Structures}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \textbf{(Generalized) linear:} linear in the parameters
+            \[ \hat{y} = \sum_{j=1}^m a_j\,\phi_j(\vec{x})
+               = \vec{\phi}(\vec{x})^T \theta, \qquad \theta = \vec{a} \]
+            Example basis functions $\phi_j$:
+            \begin{itemize}
+                \item Linear: $1,\; x$
+                \pause
+                \item Polynomial: $1,\; x,\; x^2,\; \dots,\; x^m$
+                \pause
+                \item Multiple linear: $1,\; x_1,\; x_2,\; \dots,\; x_d$
+                \pause
+                \item Sinusoidal: $1,\; \sin(\omega x),\; \cos(\omega x)$
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+          \pause
+            \textbf{Nonlinear:} not linear in the parameters, e.g.
+            \[ \hat{y} = \theta_1 e^{\theta_2 x} \]
+            Special case: \textbf{neural network}
+        \end{column}
+    \end{columns}
+
+    \pause
+    \vfill
+    {\color{culightgray}\hrule height 0.8pt}
+    \medskip
+    Criteria for choosing:
+    \begin{itemize}
+        \item Physics: use a structure that matches what you know about the
+            system
+        \pause
+        \item Complexity of training
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Regression: Training}
+    \[ \theta^* = \underset{\theta}{\operatorname{argmin}}\, J(\theta) \]
+    The only cost function in this class\footnote{except when we regularize
+    it for neural network training} is mean squared error. Using it is
+    called ``\textbf{least squares}''.
+    \[ J_\text{mse}(\theta) = \frac{1}{n} \sum_{i=1}^n
+       \big( m(\vec{x}_i; \theta) - y_i \big)^2 \]
+
+    \pause
+    \vfill
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \textbf{Generalized linear models:} analytical solution
+            (normal equations)
+            \[ Z^T Z\,\vec{a}^* = Z^T \vec{y}, \qquad
+               Z_{ij} = \phi_j(\vec{x}_i) \]
+            \[ \vec{a}^* = (Z^T Z) \backslash Z^T \vec{y} \]
+        \end{column}
+        \begin{column}{0.4\textwidth}
+          \pause
+            \textbf{Nonlinear models:} use an optimization algorithm such
+            as Adam or \texttt{fminsearch}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regression: Evaluation}
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            The only evaluation metrics in the course:
+            \small
+            \[ \text{RMSE}_\text{train} = \sqrt{\frac{1}{n}
+               \sum_{i \in \text{train}} (\hat{y}_i - y_i)^2}
+               = \sqrt{J(\theta)} \]
+            \[ \text{RMSE}_\text{test} = \sqrt{\frac{1}{n}
+               \sum_{i \in \text{test}} (\hat{y}_i - y_i)^2} \]
+            \normalsize
+            \pause
+            We really want $\text{RMSE}_\text{test}$ to be low, but the
+            optimizer sees only the training data, so a constant danger is
+            \textbf{overfitting}.
+
+            \medskip
+            \small
+            \pause
+            \textbf{Underfit:} train and test error both large\\
+            \textbf{Overfit:} test error much higher than train error
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{semilogyaxis}[regaxis, width=6.8cm, height=6cm,
+                        xmin=-0.3, xmax=9.3, ymin=0.07, ymax=30,
+                        xlabel={polynomial order}, ylabel={RMSE},
+                        xtick={0,...,9}, legend pos=north west]
+                    \addplot[black, thick, mark=*] table[col sep=comma,
+                        x=order, y=train] {regression-rmse.csv};
+                    \addlegendentry{$\text{RMSE}_\text{train}$}
+                    \addplot[red, thick, mark=star, mark size=3pt]
+                        table[col sep=comma, x=order, y=test]
+                        {regression-rmse.csv};
+                    \addlegendentry{$\text{RMSE}_\text{test}$}
+                    \node[font=\tiny] at (axis cs:1,0.16) {underfit};
+                    \node[font=\tiny] at (axis cs:7.6,1.6) {overfit};
+                \end{semilogyaxis}
+            \end{tikzpicture}
+
+            {\scriptsize Polynomial fits to the data on the first
+            regression slide}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regression: Neural Networks}
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            Multilayer perceptron (MLP) with $L$ layers:
+            \[ \begin{aligned}
+                \vec{z}_0 &= \vec{x} \\
+                \vec{z}_l &= \sigma\!\left( W_l\,\vec{z}_{l-1} + \vec{b}_l \right),
+                    \quad l = 1, \dots, L-1 \\
+                \hat{\vec{y}} &= m(\vec{x}; \theta)
+                    = W_L\,\vec{z}_{L-1} + \vec{b}_L
+            \end{aligned} \]
+            \begin{itemize}
+                \item Parameters:
+                    $\theta = (W_1, \vec{b}_1, \dots, W_L, \vec{b}_L)$
+                \pause
+                \item $\sigma$ is a nonlinear activation function applied
+                    to each entry. We always used $\tanh$ in this class.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1.7cm, y=0.95cm,
+                    n/.style={circle, draw, thick, fill=white, minimum size=5mm}]
+                \foreach \i in {1,2} \node[n] (x\i) at (0,{1.5-\i}) {};
+                \foreach \i in {1,...,4} \node[n] (a\i) at (1,{2.5-\i}) {};
+                \foreach \i in {1,...,4} \node[n] (b\i) at (2,{2.5-\i}) {};
+                \node[n] (y) at (3,0) {};
+                % line width stands for the size of each weight (made-up
+                % values, just to show that every connection has its own)
+                \foreach \i in {1,2} \foreach \j in {1,...,4} {
+                    \pgfmathsetmacro{\w}{0.25 + 2.2*abs(sin(97*\i + 53*\j))^2}
+                    \draw[gray, line width=\w pt] (x\i) -- (a\j);
+                }
+                \foreach \i in {1,...,4} \foreach \j in {1,...,4} {
+                    \pgfmathsetmacro{\w}{0.25 + 2.2*abs(sin(71*\i + 139*\j + 20))^2}
+                    \draw[gray, line width=\w pt] (a\i) -- (b\j);
+                }
+                \foreach \i in {1,...,4} {
+                    \pgfmathsetmacro{\w}{0.25 + 2.2*abs(sin(113*\i + 40))^2}
+                    \draw[gray, line width=\w pt] (b\i) -- (y);
+                }
+                \node[font=\scriptsize] at (0,-2.3) {$\vec{z}_0 = \vec{x}$};
+                \node[font=\scriptsize] at (1,-2.3) {$\vec{z}_1$};
+                \node[font=\scriptsize] at (2,-2.3) {$\vec{z}_2$};
+                \node[font=\scriptsize] at (3,-2.3) {$\hat{y}$};
+                \node[font=\tiny, gray] at (1.5,-3.0) {(each layer also adds its bias $\vec{b}_l$, not shown)};
+                \node[font=\scriptsize] at (0.5,2.1) {$W_1$};
+                \node[font=\scriptsize] at (1.5,2.1) {$W_2$};
+                \node[font=\scriptsize] at (2.5,2.1) {$W_3$};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regression: Preventing Overfitting}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \begin{enumerate}
+                \item Get more training data
+                \pause
+                \item Early stopping: stop training when the RMSE on
+                    held-out test data is minimized
+                \pause
+                \item Simplify the model structure (tends to work for
+                    generalized linear models, e.g.\ polynomial regression
+                    with fewer parameters; not typically used for neural
+                    nets)
+                \pause
+                \item Regularize the training loss
+                    \[ J_\text{reg}(\theta) = J(\theta)
+                       + \lambda \lVert \theta \rVert^2 \]
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[regaxis, width=6.6cm, height=5.2cm,
+                        xmin=0, xmax=4.1, ymin=-0.4, ymax=2.4,
+                        restrict y to domain=-3:5,
+                        xlabel={$x$}, ylabel={$y$},
+                        legend style={at={(0.5,-0.24)}, anchor=north},
+                        legend columns=2]
+                    \addplot[only marks, mark=*, black] table[col sep=comma]
+                        {regression-train.csv};
+                    \addlegendentry{training data}
+                    \addplot[only marks, mark=star, mark size=3pt, red, thick]
+                        table[col sep=comma] {regression-test.csv};
+                    \addlegendentry{test data}
+                    \addplot[blue, very thick] table[col sep=comma, x=x, y=cubic]
+                        {regression-fit.csv};
+                    \addlegendentry{order 3}
+                    \addplot[orange!85!black, thick] table[col sep=comma,
+                        x=x, y=order9] {regression-fit.csv};
+                    \addlegendentry{order 9 (overfit)}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}

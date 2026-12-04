@@ -1,0 +1,586 @@
+% Numbers and CSV data on these slides come from odes.jl.
+% Examples: Chapra's xdot = 4 e^(0.8t) - 0.5x, x(0) = 2 (Runge-Kutta slides),
+% Chapra's pulse problem (adaptive), xdot = -a x (implicit), and Chapra's
+% heated rod (boundary value problems).
+\pgfplotsset{
+    odeaxis/.style={
+        axis lines=left, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8,
+            text opacity=1, legend cell align=left, row sep=-2pt},
+        samples=80,
+    },
+}
+% exact solution of Chapra's example, as a pgfplots expression in x (= t)
+\newcommand{\chapraexact}{4/1.3*(exp(0.8*x) - exp(-0.5*x)) + 2*exp(-0.5*x)}
+
+\begin{frame}{Ordinary Differential Equations}
+    \[ \dot{\vec{x}} = \underbrace{\vec{f}(t, \vec{x})}_{\text{dynamics function}} \]
+    \begin{itemize}
+        \item \textbf{Initial value problem:} $\vec{x}(t_0) = \vec{x}_0$
+        \pause
+        \item ``\textbf{Solution}'': find $\vec{x}(t)$ for $t > t_0$
+    \end{itemize}
+
+    \pause
+    \vfill
+    \begin{columns}[T]
+        \begin{column}{0.6\textwidth}
+            \textbf{Analytical} (linear homogeneous ODEs)
+
+            \smallskip
+            \footnotesize
+            $\dot{x} = a\,x \quad \Rightarrow \quad x(t) = C e^{at}$\\[1ex]
+            $m\,\ddot{x} + c\,\dot{x} + k\,x = 0 \quad \Rightarrow \quad
+                m \lambda^2 + c \lambda + k = 0$\\[0.5ex]
+            $\lambda_{1,2} = \frac{-c \pm \sqrt{c^2 - 4mk}}{2m}$\\[1ex]
+            Real $\lambda_1 \neq \lambda_2$:
+                $x(t) = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$\\[0.5ex]
+            Repeated $\lambda_1 = \lambda_2 = \lambda$:
+                $x(t) = (C_1 + C_2\,t)\,e^{\lambda t}$\\[0.5ex]
+            Complex $\lambda = \sigma \pm i\omega$:
+                $x(t) = e^{\sigma t}\left(C_1 \sin \omega t + C_2 \cos \omega t\right)$
+        \end{column}
+        \begin{column}{0.36\textwidth}
+          \pause
+            \textbf{Numerical}
+
+            \smallskip
+            Runge-Kutta methods
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Runge-Kutta Methods}
+    \begin{columns}[T]
+        \begin{column}{0.44\textwidth}
+            \footnotesize
+            \begin{algorithm}[H]
+                \textbf{Generic Runge-Kutta}($f$, $t_0$, $x_0$, $h$, $N$)\;
+                \BlankLine
+                $t \leftarrow t_0$; \; $x \leftarrow x_0$\;
+                \For{$i \leftarrow 0$ \KwTo $N-1$}{
+                    $\phi \leftarrow$ slope estimate from $f$, $t_i$, $x_i$, $h$\;
+                    $x_{i+1} \leftarrow x_i + \phi\,h$\;
+                    $t_{i+1} \leftarrow t_i + h$\;
+                }
+                \Return $t_0, \ldots, t_N$ and $x_0, \ldots, x_N$\;
+            \end{algorithm}
+        \end{column}
+        \begin{column}{0.54\textwidth}
+          \pause
+            \footnotesize
+            \centering
+            \renewcommand{\arraystretch}{1.3}
+            \begin{tabular}{@{}ll@{}}
+                & $\phi$ \\
+                \hline
+                Euler & $k_1$ \\
+                Heun's (no iteration) & $\frac{1}{2}(k_1 + k_2)$ \\
+                Midpoint & $k_2$ \\
+                Ralston's & $\frac{1}{3}k_1 + \frac{2}{3}k_2$ \\
+                Classical RK4 & $\frac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4)$
+            \end{tabular}
+
+            \medskip
+            \raggedright
+            $k_1 = f(t_i, x_i)$\\[0.5ex]
+            Heun's: $k_2 = f(t_i + h, x_i + k_1 h)$ \\[0.5ex]
+            Midpoint: $k_2 = f(t_i + \tfrac{h}{2}, x_i + \tfrac{1}{2} k_1 h)$ \\[0.5ex]
+            Ralston's: $k_2 = f(t_i + \tfrac{3}{4} h, x_i + \tfrac{3}{4} k_1 h)$ \\[0.5ex]
+            RK4: $k_2 = f(t_i + \tfrac{h}{2}, x_i + \tfrac{1}{2} k_1 h)$,
+            $k_3 = f(t_i + \tfrac{h}{2}, x_i + \tfrac{1}{2} k_2 h)$,\\
+            \phantom{RK4: }$k_4 = f(t_i + h, x_i + k_3 h)$
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Runge-Kutta Methods}
+    \centering
+    One step ($h = 1$) on $\dot{x} = 4e^{0.8t} - 0.5x$, \; $x(0) = 2$
+    \quad (exact: $x(1) = 6.195$)
+
+    \smallskip
+    {\scriptsize Open circles: where $f$ is evaluated, with the slope $k_j$
+    found there. Colored line: the step taken, with slope $\phi$.}
+
+    \smallskip
+    \makebox[\textwidth][c]{%
+        \begin{tikzpicture}
+            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
+                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
+                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                    title={Euler: $x_{i+1} = 5.000$}, title style={font=\scriptsize, yshift=-1ex}]
+                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
+                \addplot[red, thick] coordinates {(0,2) (1,5.0000)};
+                \addplot[red, only marks, mark=*, mark size=1.8pt] coordinates {(1,5.0000)};
+                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
+            \end{axis}
+        \end{tikzpicture}%
+        \begin{tikzpicture}
+            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
+                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
+                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                    title={Heun's: $x_{i+1} = 6.701$}, title style={font=\scriptsize, yshift=-1ex}]
+                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
+                \addplot[orange, thick] coordinates {(0,2) (1,6.7011)};
+                \addplot[orange, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.7011)};
+                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
+                % k_2 = 6.4022, evaluated at (1.00, 5.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:0.860,4.1037) -- (axis cs:1.140,5.8963);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:1.000,5.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:1.000,5.0000) {$k_2$};
+            \end{axis}
+        \end{tikzpicture}%
+        \begin{tikzpicture}
+            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
+                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
+                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                    title={Midpoint: $x_{i+1} = 6.217$}, title style={font=\scriptsize, yshift=-1ex}]
+                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
+                \addplot[green!55!black, thick] coordinates {(0,2) (1,6.2173)};
+                \addplot[green!55!black, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.2173)};
+                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
+                % k_2 = 4.2173, evaluated at (0.50, 3.5000)
+                \draw[black!70, line width=1.3pt] (axis cs:0.360,2.9096) -- (axis cs:0.640,4.0904);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,3.5000) circle (1.7pt);
+                \node[font=\tiny, right] at (axis cs:0.500,3.5000) {$k_2$};
+            \end{axis}
+        \end{tikzpicture}%
+        \begin{tikzpicture}
+            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
+                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
+                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                    title={Ralston's: $x_{i+1} = 6.442$}, title style={font=\scriptsize, yshift=-1ex}]
+                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
+                \addplot[violet, thick] coordinates {(0,2) (1,6.4423)};
+                \addplot[violet, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.4423)};
+                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
+                % k_2 = 5.1635, evaluated at (0.75, 4.2500)
+                \draw[black!70, line width=1.3pt] (axis cs:0.610,3.5271) -- (axis cs:0.890,4.9729);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.750,4.2500) circle (1.7pt);
+                \node[font=\tiny, right] at (axis cs:0.750,4.2500) {$k_2$};
+            \end{axis}
+        \end{tikzpicture}%
+        \begin{tikzpicture}
+            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
+                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
+                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                    title={RK4: $x_{i+1} = 6.201$}, title style={font=\scriptsize, yshift=-1ex}]
+                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
+                \addplot[blue, thick] coordinates {(0,2) (1,6.2010)};
+                \addplot[blue, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.2010)};
+                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
+                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
+                % k_2 = 4.2173, evaluated at (0.50, 3.5000)
+                \draw[black!70, line width=1.3pt] (axis cs:0.360,2.9096) -- (axis cs:0.640,4.0904);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,3.5000) circle (1.7pt);
+                \node[font=\tiny, below right] at (axis cs:0.500,3.5000) {$k_2$};
+                % k_3 = 3.9130, evaluated at (0.50, 4.1086)
+                \draw[black!70, line width=1.3pt] (axis cs:0.360,3.5608) -- (axis cs:0.640,4.6565);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,4.1086) circle (1.7pt);
+                \node[font=\tiny, left] at (axis cs:0.500,4.1086) {$k_3$};
+                % k_4 = 5.9457, evaluated at (1.00, 5.9130)
+                \draw[black!70, line width=1.3pt] (axis cs:0.860,5.0806) -- (axis cs:1.140,6.7454);
+                \fill[white, draw=black, line width=0.7pt] (axis cs:1.000,5.9130) circle (1.7pt);
+                \node[font=\tiny, above left] at (axis cs:1.000,5.9130) {$k_4$};
+            \end{axis}
+        \end{tikzpicture}%
+    }
+\end{frame}
+
+\begin{frame}{ODEs: Runge-Kutta Methods}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=7.2cm, height=6cm,
+                        xmin=0, xmax=2.5, ymin=1.5, ymax=17.5,
+                        xlabel={$t$}, ylabel={$x$}, xtick={0,1,2},
+                        legend pos=north west]
+                    \addplot[black, very thick, domain=0:2] {\chapraexact};
+                    \addlegendentry{exact}
+                    \addplot[red, thick, mark=*] table[col sep=comma]
+                        {ode-heun-1.0.csv};
+                    \addlegendentry{Heun's, $h = 1$}
+                    \addplot[blue, thick, mark=*, mark size=1.5pt]
+                        table[col sep=comma] {ode-heun-0.5.csv};
+                    \addlegendentry{Heun's, $h = 0.5$}
+                    \node[font=\tiny, right, red] at (axis cs:2.03,16.4) {error 1.48};
+                    \node[font=\tiny, right, blue] at (axis cs:2.03,15.1) {error 0.35};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \pause
+            Heun's is $O(h^2)$:\\
+            halving $h$ divides the error by $\approx 2^2 = 4$
+
+            \bigskip
+            \footnotesize
+            \centering
+            \renewcommand{\arraystretch}{1.3}
+            \begin{tabular}{@{}lll@{}}
+                & Local & Global \\
+                \hline
+                Euler & $O(h^2)$ & $O(h)$ \\
+                Heun's (no iteration) & $O(h^3)$ & $O(h^2)$ \\
+                Midpoint & $O(h^3)$ & $O(h^2)$ \\
+                Ralston's & $O(h^3)$ & $O(h^2)$ \\
+                Classical RK4 & $O(h^5)$ & $O(h^4)$
+            \end{tabular}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Runge-Kutta Methods (Adaptive Step Size)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \fontsize{7}{8.6}\selectfont
+            \begin{algorithm}[H]
+                \textbf{Adaptive Euler}($f$, $[t_0, t_f]$, $x_0$, $E_s$)\;
+                \BlankLine
+                $t \leftarrow [t_0]$, \; $x \leftarrow [x_0]$, \;
+                    $h \leftarrow (t_f - t_0)/100$\;
+                \While{$t_\text{end} < t_f$}{
+                    $h \leftarrow \min(h,\; t_f - t_\text{end})$\;
+                    $x_\text{full} \leftarrow x_\text{end} + h\, f(t_\text{end}, x_\text{end})$\;
+                    $x_\text{mid} \leftarrow x_\text{end} + \tfrac{h}{2}\, f(t_\text{end}, x_\text{end})$\;
+                    $x_\text{half} \leftarrow x_\text{mid} + \tfrac{h}{2}\, f(t_\text{end} + \tfrac{h}{2}, x_\text{mid})$\;
+                    $E_a \leftarrow \lvert x_\text{half} - x_\text{full} \rvert$\;
+                    \If{$E_a \le E_s$}{
+                        append $t_\text{end} + h$ to $t$\;
+                        append $x_\text{half}$ to $x$\;
+                    }
+                    $h \leftarrow 0.9\, h \sqrt{E_s / E_a}$
+                        \tcp*{b/c $E_a$ is $O(h^2)$}
+                }
+                \Return $t, x$\;
+            \end{algorithm}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+          \pause
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=7.4cm, height=5cm,
+                        xmin=0, xmax=4, ymin=0, ymax=3.6,
+                        xlabel={$t$}, ylabel={$x$},
+                        legend pos=north west]
+                    \addplot[gray!60, line width=2.5pt] table[col sep=comma]
+                        {ode-adaptive-reference.csv};
+                    \addlegendentry{exact}
+                    \addplot[red, thick, mark=*, mark size=1pt]
+                        table[col sep=comma] {ode-adaptive-large.csv};
+                    \addlegendentry{Euler, $h = 0.2$: 20 calls to $f$}
+                    \addplot[green!55!black, thick] table[col sep=comma]
+                        {ode-adaptive-small.csv};
+                    \addlegendentry{Euler, $h = 0.01$: 400 calls to $f$}
+                    \addplot[blue, thick, mark=*, mark size=1pt]
+                        table[col sep=comma] {ode-adaptive-adaptive.csv};
+                    \addlegendentry{adaptive Euler: 144 calls to $f$}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    \pause
+    \vfill
+    \small
+    \texttt{ode23} (BS23) pairs a 2nd and a 3rd order method, and
+    \texttt{ode45} a 4th and a 5th order method, to estimate the error.
+    Each pair reuses function calls.
+\end{frame}
+
+\begin{frame}{ODEs: Implicit Methods}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            \textbf{Explicit Euler}
+            \[ x_{i+1} = x_i + f(t_i, x_i)\,h \]
+
+            \pause
+            \textbf{Implicit Euler}
+            \[ x_{i+1} = x_i + f(t_{i+1}, x_{i+1})\,h \]
+
+            \pause
+            $x_{i+1}$ is on both sides, so each step is a
+            root-finding problem (possibly nonlinear):
+            \[ x_{i+1} - x_i - f(t_{i+1}, x_{i+1})\,h = 0 \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=7.2cm, height=6cm,
+                        xmin=0, xmax=1, ymin=0, ymax=1.08,
+                        xlabel={$t$}, ylabel={$x$}, xtick={0,0.75},
+                        xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+                        legend pos=south west]
+                    % xdot = -x, x(0) = 1, h = 0.75
+                    \addplot[black, very thick, domain=0:0.95] {exp(-x)};
+                    \addlegendentry{exact}
+                    \addplot[red, thick, mark=*] coordinates {(0,1) (0.75,0.25)};
+                    \addlegendentry{explicit: slope at $t_i$}
+                    \addplot[blue, thick, mark=*] coordinates {(0,1) (0.75,0.5714)};
+                    \addlegendentry{implicit: slope at $t_{i+1}$}
+                    \draw[gray, dashed] (axis cs:0.75,0) -- (axis cs:0.75,1.0);
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Implicit Methods}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            More accurate? \pause \textbf{No}: both are $O(h)$
+
+            \smallskip
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=6.8cm, height=4.8cm,
+                        xmin=0, xmax=2.1, ymin=0, ymax=17,
+                        xlabel={$t$}, legend pos=north west,
+                        title={$\dot{x} = x$, \; $h = 0.5$},
+                        title style={font=\scriptsize, yshift=-1ex}]
+                    \addplot[black, very thick, domain=0:2] {exp(x)};
+                    \addlegendentry{exact}
+                    \addplot[red, thick, mark=*, mark size=1.5pt] coordinates
+                        {(0,1) (0.5,1.5) (1,2.25) (1.5,3.375) (2,5.0625)};
+                    \addlegendentry{explicit}
+                    \addplot[blue, thick, mark=*, mark size=1.5pt] coordinates
+                        {(0,1) (0.5,2) (1,4) (1.5,8) (2,16)};
+                    \addlegendentry{implicit}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \pause
+            \centering
+            Advantage: \textbf{stability}
+
+            \smallskip
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=6.8cm, height=4.8cm,
+                        xmin=0, xmax=3.1, ymin=-9, ymax=13,
+                        xlabel={$t$}, legend pos=north west,
+                        title={$\dot{x} = -5x$, \; $h = 0.5$},
+                        title style={font=\scriptsize, yshift=-1ex}]
+                    \addplot[black, very thick, domain=0:3, samples=150]
+                        {exp(-5*x)};
+                    \addlegendentry{exact}
+                    \addplot[red, thick, mark=*, mark size=1.5pt] coordinates
+                        {(0,1) (0.5,-1.5) (1,2.25) (1.5,-3.375) (2,5.0625)
+                         (2.5,-7.594) (3,11.391)};
+                    \addlegendentry{explicit}
+                    \addplot[blue, thick, mark=*, mark size=1.5pt] coordinates
+                        {(0,1) (0.5,0.2857) (1,0.0816) (1.5,0.0233)
+                         (2,0.0067) (2.5,0.0019) (3,0.0005)};
+                    \addlegendentry{implicit}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    \pause
+    \vfill
+    \small
+    A numerical integrator is \textbf{unstable} for a problem and step size
+    if errors grow exponentially for a problem with a bounded solution.
+\end{frame}
+
+\begin{frame}{ODEs: Implicit Methods}
+    For a particular ODE and algorithm, there may be limits on the step size
+    for stability.
+
+    \medskip
+    Example from class: \quad $\dot{x} = -a\,x$, \quad $a > 0$
+
+    \pause
+    \vfill
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Explicit Euler}
+            \[ \begin{aligned}
+                x_{i+1} &= x_i - a\,x_i\,h \\
+                        &= (1 - ah)\,x_i
+            \end{aligned} \]
+            Bounded when $|1 - ah| < 1$
+
+            \medskip
+            \textbf{Stable for} $h < \dfrac{2}{a}$
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \pause
+            \centering
+            \textbf{Implicit Euler}
+            \[ \begin{aligned}
+                x_{i+1} &= x_i - a\,x_{i+1}\,h \\
+                        &= \frac{1}{1 + ah}\,x_i
+            \end{aligned} \]
+            $\left|\dfrac{1}{1 + ah}\right| < 1$ for every $h > 0$
+
+            \medskip
+            \textbf{Stable for all} $h$ (unconditionally stable)
+        \end{column}
+    \end{columns}
+    \vfill
+\end{frame}
+
+% Heated rod: T'' + h'(Tinf - T) = 0, h' = 0.05, Tinf = 200, L = 10.
+% Solutions are T = 200 + A e^(lam x) + B e^(-lam x), lam = sqrt(0.05);
+% \rodT{A}{B} is that expression for pgfplots.  A, B from odes.jl.
+\newcommand{\rodT}[2]{200 + #1*exp(0.223607*x) + #2*exp(-0.223607*x)}
+
+\begin{frame}{ODEs: Boundary Value Problems}
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            Instead of an initial condition $\vec{x}(t_0) = \vec{x}_0$, we
+            may have conditions at more than one point.
+
+            \bigskip
+            Example: heated rod
+            \[ \frac{d^2T}{dx^2} + h'(T_\infty - T) = 0 \]
+            \[ T(0) = T_a, \qquad T(L) = T_b \]
+
+            Two solution methods from class:
+            \begin{itemize}
+                \item Shooting
+                \pause
+                \item Finite difference
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=6.6cm, height=5.4cm,
+                        xmin=0, xmax=10.6, ymin=230, ymax=430,
+                        xlabel={$x$}, ylabel={$T$},
+                        xtick={0,10}, xticklabels={$0$, $L$},
+                        ytick={300,400}, yticklabels={$T_a$, $T_b$}]
+                    \addplot[black, very thick, domain=0:10]
+                        {\rodT{20.4671}{79.5329}};
+                    \addplot[only marks, mark=*, red] coordinates
+                        {(0,300) (10,400)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Boundary Value Problems (Shooting)}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            \begin{enumerate}
+                \item Write as a first-order system
+                    \[ \frac{dT}{dx} = z, \qquad
+                       \frac{dz}{dx} = -h'(T_\infty - T) \]
+                \pause
+                \item Guess the missing initial condition $z(0)$
+                \pause
+                \item Solve the initial value problem (e.g.\ RK4) to get
+                    $T(L)$
+                \pause
+                \item Adjust $z(0)$ until $T(L) = T_b$
+            \end{enumerate}
+            \pause
+
+            \medskip
+            \pause
+            Step 4 is root finding:
+            \[ T(L;\, z(0)) - T_b = 0 \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=7cm, height=6cm,
+                        xmin=0, xmax=10.6, ymin=180, ymax=600,
+                        xlabel={$x$}, ylabel={$T$},
+                        xtick={0,10}, xticklabels={$0$, $L$},
+                        ytick={300,400}, yticklabels={$T_a$, $T_b$},
+                        legend pos=north west]
+                    \addplot[red, thick, domain=0:10] {\rodT{38.8197}{61.1803}};
+                    \addlegendentry{guess 1: too high}
+                    \addplot[orange, thick, domain=0:10] {\rodT{5.2786}{94.7214}};
+                    \addlegendentry{guess 2: too low}
+                    \addplot[blue, very thick, domain=0:10] {\rodT{20.4671}{79.5329}};
+                    \addlegendentry{after secant step}
+                    \addplot[only marks, mark=*, black] coordinates
+                        {(0,300) (10,400)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{ODEs: Boundary Value Problems (Finite Difference)}
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            \small
+            \begin{enumerate}
+                \item Divide the domain into nodes $\Delta x$ apart
+                \pause
+                \item Replace derivatives with finite differences at each
+                    interior node
+                    \[ \frac{T_{i-1} - 2T_i + T_{i+1}}{\Delta x^2}
+                       + h'(T_\infty - T_i) = 0 \]
+                \pause
+                \item Solve the resulting system of equations
+            \end{enumerate}
+            \pause
+            \[ \begin{bmatrix}
+                d & -1 & & \\
+                -1 & d & -1 & \\
+                & -1 & d & -1 \\
+                & & -1 & d
+            \end{bmatrix}
+            \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix} =
+            \begin{bmatrix} c + T_a \\ c \\ c \\ c + T_b \end{bmatrix} \]
+            \centering
+            $d = 2 + h' \Delta x^2$, \quad $c = h' \Delta x^2\, T_\infty$
+
+            \medskip
+            \raggedright
+            Linear ODE $\Rightarrow$ linear system; nonlinear ODE
+            $\Rightarrow$ nonlinear system
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[odeaxis, width=6.6cm, height=5.4cm,
+                        xmin=0, xmax=10.6, ymin=230, ymax=430,
+                        xlabel={$x$}, ylabel={$T$},
+                        xtick={0,2,4,6,8,10},
+                        xticklabels={$0$, , , , , $L$},
+                        ytick={300,400}, yticklabels={$T_a$, $T_b$},
+                        legend pos=north west]
+                    \addplot[gray, very thick, domain=0:10]
+                        {\rodT{20.4671}{79.5329}};
+                    \addlegendentry{exact}
+                    % node temperatures from odes.jl (dx = 2)
+                    \addplot[blue, thick, mark=*] coordinates
+                        {(0,300) (2,283.27) (4,283.19) (6,299.74)
+                         (8,336.25) (10,400)};
+                    \addlegendentry{finite difference}
+                    \node[font=\tiny, below] at (axis cs:2,283) {$T_1$};
+                    \node[font=\tiny, below] at (axis cs:4,283) {$T_2$};
+                    \node[font=\tiny, below right] at (axis cs:6,299) {$T_3$};
+                    \node[font=\tiny, below right] at (axis cs:8,336) {$T_4$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}

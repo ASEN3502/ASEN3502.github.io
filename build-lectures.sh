@@ -3,7 +3,8 @@
 # Exports every lectures/<id>.xopp to lectures/<id>.pdf -- the annotated
 # version of the slides, with the writing from class -- then concatenates them
 # into lectures/all-notes.pdf, the single file linked at the top of the lecture
-# notes page.
+# notes page. Also copies the print version of any LaTeX deck
+# (lectures/<id>/<name>-print.pdf) to lectures/<id>.pdf.
 #
 #   ./build-lectures.sh            # export the ones whose .xopp is newer
 #   ./build-lectures.sh -f         # re-export everything
@@ -36,6 +37,26 @@ for xopp in lectures/*.xopp; do
 	fi
 	echo "exporting:  $pdf"
 	xpp "$PWD/$xopp" -p "$PWD/$pdf"
+done
+
+# Decks made in LaTeX rather than annotated in Xournal++ (e.g. 240-review):
+# lectures/<id>/<name>-print.pdf is the print version, rebuilt here if latexmk
+# is available and copied to lectures/<id>.pdf so the lecture notes page links
+# it like any other lecture. Skipped when lectures/<id>.xopp exists, since the
+# annotated export then owns that file.
+for tex in lectures/*/*-print.tex; do
+	dir="$(dirname "$tex")"
+	id="$(basename "$dir")"
+	[[ -f "lectures/$id.xopp" ]] && continue
+	print="${tex%.tex}.pdf"
+	if command -v latexmk >/dev/null; then
+		echo "building:   $print"
+		(cd "$dir" && latexmk -pdf -interaction=nonstopmode -silent "$(basename "$tex")" >/dev/null)
+	fi
+	if [[ -f "$print" ]]; then
+		echo "copying:    lectures/$id.pdf"
+		cp "$print" "lectures/$id.pdf"
+	fi
 done
 
 # The combined file is built from whatever lecture PDFs exist, in id order.

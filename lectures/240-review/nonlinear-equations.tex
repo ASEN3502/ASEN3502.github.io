@@ -1,0 +1,319 @@
+% Example used throughout the scalar slides (from lecture 050):
+%   e^x = 4 sqrt(x)   =>   f(x) = e^x - 4 sqrt(x),  roots near 0.09 and 1.63
+% Systems example: x1^2 + x2^2 = 4 + sin(x1 x2), x1 - x2 = cos(x1 x2)
+%   (neither can be solved for x1 or x2).  Curve data: julia nonlinear-system.jl
+\pgfplotsset{
+    nlaxis/.style={
+        axis lines=middle, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        samples=80, clip=false,
+    },
+}
+
+\begin{frame}{Nonlinear Equations}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            Steps to solve a nonlinear equation, e.g.\ $e^x = 4\sqrt{x}$
+            \begin{enumerate}
+                \item Rearrange to $f(x) = 0$
+                    \[ f(x) = e^x - 4\sqrt{x} = 0 \]
+                \pause
+                \item Use a root-finding algorithm to solve
+            \end{enumerate}
+            \pause
+
+            \medskip
+            Basic algorithms (for the scalar case)
+            \begin{itemize}
+                \item Incremental search
+                \pause
+                \item Bisection
+                \pause
+                \item Newton-Raphson
+                \pause
+                \item Secant method
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            % Same x range and width in both plots so the crossings line
+            % up with the roots.
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, name=top, width=7.4cm, height=4.1cm,
+                        xmin=0, xmax=2.3, ymin=0, ymax=8.5,
+                        xlabel={$x$}, ytick={0,4,8}]
+                    \addplot[orange!85!black, very thick, domain=0:2.12]
+                        {exp(x)};
+                    \addplot[green!50!black, very thick, domain=0:2.25,
+                        samples=200] {4*sqrt(x)};
+                    \addplot[only marks, mark=*, red] coordinates
+                        {(0.0889,1.093) (1.6308,5.108)};
+                    \node[orange!85!black, font=\scriptsize, left] at
+                        (axis cs:1.95,7.4) {$e^x$};
+                    \node[green!50!black, font=\scriptsize, below right] at
+                        (axis cs:1.75,5.1) {$4\sqrt{x}$};
+                    \coordinate (c1) at (axis cs:0.0889,1.093);
+                    \coordinate (c2) at (axis cs:1.6308,5.108);
+                \end{axis}
+                \begin{axis}[nlaxis, at={(top.south west)}, anchor=north west,
+                        yshift=-0.35cm, width=7.4cm, height=4.1cm,
+                        xmin=0, xmax=2.3, ymin=-1.8, ymax=4,
+                        xlabel={$x$}, ytick={-1,0,2,4}]
+                    \addplot[blue!80!black, very thick, domain=0:2.25,
+                        samples=200] {exp(x) - 4*sqrt(x)};
+                    \addplot[only marks, mark=*, red] coordinates
+                        {(0.0889,0) (1.6308,0)};
+                    \node[blue!80!black, font=\scriptsize, left] at
+                        (axis cs:2.0,3) {$f(x)$};
+                    \node[red, font=\scriptsize, above left] at
+                        (axis cs:1.6308,0) {roots};
+                    \coordinate (r1) at (axis cs:0.0889,0);
+                    \coordinate (r2) at (axis cs:1.6308,0);
+                \end{axis}
+                \draw[red, dashed] (c1) -- (r1);
+                \draw[red, dashed] (c2) -- (r2);
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Nonlinear Equations: Bisection}
+    \begin{columns}[c]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, width=7.6cm, height=6.6cm,
+                        xmin=0.85, xmax=2.35, ymin=-3.1, ymax=3.4,
+                        xlabel={$x$}, xtick={1,2}, ytick={-1,1,2,3}]
+                    \addplot[blue!80!black, very thick, domain=0.9:2.3]
+                        {exp(x) - 4*sqrt(x)};
+                    % brackets [x_l, x_u] and their midpoints
+                    \draw[very thick, |-|] (axis cs:1,-1.7) -- (axis cs:2.2,-1.7);
+                    \fill[red] (axis cs:1.6,-1.7) circle (1.6pt);
+                    \node[font=\tiny, right] at (axis cs:2.24,-1.7) {$i = 0$};
+                    \draw[very thick, |-|] (axis cs:1.6,-2.1) -- (axis cs:2.2,-2.1);
+                    \fill[red] (axis cs:1.9,-2.1) circle (1.6pt);
+                    \node[font=\tiny, right] at (axis cs:2.24,-2.1) {$i = 1$};
+                    \draw[very thick, |-|] (axis cs:1.6,-2.5) -- (axis cs:1.9,-2.5);
+                    \fill[red] (axis cs:1.75,-2.5) circle (1.6pt);
+                    \node[font=\tiny, right] at (axis cs:2.24,-2.5) {$i = 2$};
+                    \draw[very thick, |-|] (axis cs:1.6,-2.9) -- (axis cs:1.75,-2.9);
+                    \fill[red] (axis cs:1.675,-2.9) circle (1.6pt);
+                    \node[font=\tiny, right] at (axis cs:2.24,-2.9) {$i = 3$};
+                    \draw[gray, dashed] (axis cs:1.6308,-3.1) --
+                        (axis cs:1.6308,0);
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            Keep the half of the bracket where $f$ changes sign.
+
+            \bigskip
+            \pause
+            Error halves every iteration:
+            \[ E_{a,i+1} = \tfrac{1}{2} E_{a,i} \]
+            \textbf{Linear convergence}
+
+            \bigskip
+            \pause
+            After $n$ iterations:
+            \[ E_a = \frac{\Delta x}{2^n} \quad\Rightarrow\quad
+               n = \log_2\!\left(\frac{\Delta x}{E_s}\right) \]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Nonlinear Equations: Newton-Raphson and Secant}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Newton-Raphson}
+            \[ x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)} \]
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, width=6.8cm, height=4.6cm,
+                        xmin=1.4, xmax=2.55, ymin=-0.9, ymax=5.4,
+                        xtick=\empty, ytick=\empty]
+                    \addplot[blue!80!black, very thick, domain=1.4:2.45]
+                        {exp(x) - 4*sqrt(x)};
+                    \draw[gray, dashed] (axis cs:2.4,0) -- (axis cs:2.4,4.826);
+                    \draw[gray, dashed] (axis cs:1.904,0) -- (axis cs:1.904,1.194);
+                    \draw[red, thick] (axis cs:2.4,4.826) -- (axis cs:1.904,0);
+                    \draw[red, thick] (axis cs:1.904,1.194) -- (axis cs:1.677,0);
+                    \addplot[only marks, mark=*, mark size=1.5pt] coordinates
+                        {(2.4,4.826) (1.904,1.194)};
+                    \node[font=\scriptsize, below] at (axis cs:2.4,0) {$x_i$};
+                    \node[font=\scriptsize, below] at (axis cs:1.93,0) {$x_{i+1}$};
+                    \node[font=\scriptsize, below] at (axis cs:1.66,0) {$x_{i+2}$};
+                    \node[red, font=\tiny, right] at (axis cs:2.17,2.4) {tangent};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \pause
+            \centering
+            \textbf{Secant method}
+            \[ x_{i+1} = x_i - \frac{f(x_i)\,(x_{i-1} - x_i)}{f(x_{i-1}) - f(x_i)} \]
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, width=6.8cm, height=4.6cm,
+                        xmin=1.4, xmax=2.55, ymin=-0.9, ymax=5.4,
+                        xtick=\empty, ytick=\empty]
+                    \addplot[blue!80!black, very thick, domain=1.4:2.45]
+                        {exp(x) - 4*sqrt(x)};
+                    \draw[gray, dashed] (axis cs:2.4,0) -- (axis cs:2.4,4.826);
+                    \draw[gray, dashed] (axis cs:2.1,0) -- (axis cs:2.1,2.370);
+                    \draw[red, thick] (axis cs:2.4,4.826) -- (axis cs:1.811,0);
+                    \addplot[only marks, mark=*, mark size=1.5pt] coordinates
+                        {(2.4,4.826) (2.1,2.370)};
+                    \node[font=\scriptsize, below] at (axis cs:2.4,0) {$x_{i-1}$};
+                    \node[font=\scriptsize, below] at (axis cs:2.1,0) {$x_i$};
+                    \node[font=\scriptsize, below] at (axis cs:1.811,0) {$x_{i+1}$};
+                    \node[red, font=\tiny, right] at (axis cs:2.26,3.5) {secant};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    \pause
+    \vfill
+    \centering
+    Newton-Raphson: \quad
+    $E_{t,i+1} \approx \dfrac{-f''(x_r)}{2 f'(x_r)}\, E_{t,i}^2$
+    \quad \textbf{Quadratic convergence}
+\end{frame}
+
+% Zero contours of the systems example, shared by the next two frames.
+\newcommand{\nlsystemcontours}{
+    \addplot[blue!80!black, very thick] table[col sep=comma]
+        {nonlinear-system-f1.csv};
+    \addplot[orange!85!black, very thick] table[col sep=comma]
+        {nonlinear-system-f2.csv};
+    \node[blue!80!black, font=\scriptsize] at (axis cs:2.1,-2.0) {$f_1 = 0$};
+    \node[orange!85!black, font=\scriptsize, right] at (axis cs:-1.9,-3.0) {$f_2 = 0$};
+}
+
+\begin{frame}{Systems of Nonlinear Equations}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            Example: 2 equations, 2 unknowns
+            \[ \begin{aligned}
+                x_1^2 + x_2^2 &= 4 + \sin(x_1 x_2) \\
+                x_1 - x_2 &= \cos(x_1 x_2)
+            \end{aligned} \]
+            \begin{enumerate}
+                \item Rearrange to $\vec{f}(\vec{x}) = \vec{0}$
+                    \[ \vec{f}(\vec{x}) = \begin{bmatrix}
+                        x_1^2 + x_2^2 - \sin(x_1 x_2) - 4 \\
+                        x_1 - x_2 - \cos(x_1 x_2)
+                    \end{bmatrix} = \vec{0} \]
+                \pause
+                \item Solve with
+                    \begin{itemize}
+                        \item Newton-Raphson for systems
+                        \item Optimization:
+                            $\underset{\vec{x}}{\text{minimize}}\;
+                            \sum_i f_i(\vec{x})^2$
+                    \end{itemize}
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, clip=true, width=6.6cm, height=6.6cm,
+                        axis equal image, xmin=-3.2, xmax=3.7, ymin=-3.2, ymax=3.7,
+                        xtick={-2,2}, ytick={-2,2},
+                        xlabel={$x_1$}, ylabel={$x_2$}]
+                    \nlsystemcontours
+                    \addplot[only marks, mark=*, red] coordinates
+                        {(1.2180,1.8206) (-1.8206,-1.2180)};
+                    \node[red, font=\scriptsize, above left] at
+                        (axis cs:1.2,1.85) {root};
+                    \node[red, font=\scriptsize, above left] at
+                        (axis cs:-1.85,-1.2) {root};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Systems of Nonlinear Equations: Newton-Raphson}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            Update:
+            \[ \vec{x}_{i+1} = \vec{x}_i -
+               J(\vec{x}_i) \backslash \vec{f}(\vec{x}_i) \]
+
+            \pause
+            Jacobian: $J_{jk} = \dfrac{\partial f_j}{\partial x_k}$
+            \[ J(\vec{x}) = \begin{bmatrix}
+                \dfrac{\partial f_1}{\partial x_1} & \cdots &
+                    \dfrac{\partial f_1}{\partial x_n} \\
+                \vdots & \ddots & \vdots \\
+                \dfrac{\partial f_n}{\partial x_1} & \cdots &
+                    \dfrac{\partial f_n}{\partial x_n}
+            \end{bmatrix} \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, clip=true, width=6.6cm, height=6.6cm,
+                        axis equal image, xmin=-3.2, xmax=3.7, ymin=-3.2, ymax=3.7,
+                        xtick={-2,2}, ytick={-2,2},
+                        xlabel={$x_1$}, ylabel={$x_2$}]
+                    \nlsystemcontours
+                    \addplot[red, thick, mark=*, mark size=1.5pt,
+                            -{Stealth[length=4pt]}] table[col sep=comma]
+                        {nonlinear-system-newton.csv};
+                    \node[font=\scriptsize, above] at (axis cs:3,3)
+                        {$\vec{x}_0$};
+                    \node[font=\scriptsize, right] at (axis cs:2.75,1.7)
+                        {$\vec{x}_1$};
+                    \node[font=\scriptsize, above left] at (axis cs:1.0,2.33)
+                        {$\vec{x}_2$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Systems of Nonlinear Equations: Optimization}
+    \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+            Turn root finding into optimization:
+            \[ \underset{\vec{x}}{\text{minimize}}\;
+               \sum_i f_i(\vec{x})^2 \]
+            \begin{itemize}
+                \item $\sum_i f_i(\vec{x})^2 \ge 0$, and it is $0$ only at
+                    a root
+                \pause
+                \item Any optimization algorithm can be used
+                    (\textcolor{red}{Newton's optimization method with Armijo backtracking} shown)
+                \pause
+                \item Caution: a local minimum where
+                    $\sum_i f_i(\vec{x})^2 > 0$ is not a root
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[nlaxis, clip=true, width=6.6cm, height=6.6cm,
+                        axis equal image, xmin=-3.2, xmax=3.7, ymin=-3.2, ymax=3.7,
+                        xtick={-2,2}, ytick={-2,2},
+                        xlabel={$x_1$}, ylabel={$x_2$}]
+                    % contour lines of sum f_i^2 (julia nonlinear-system.jl)
+                    \addplot[gray, thin, empty line=jump] table[col sep=comma]
+                        {nonlinear-system-contours.csv};
+                    \addplot[blue!80!black, thick, opacity=0.35]
+                        table[col sep=comma] {nonlinear-system-f1.csv};
+                    \addplot[orange!85!black, thick, opacity=0.35]
+                        table[col sep=comma] {nonlinear-system-f2.csv};
+                    \addplot[red, thick, mark=*, mark size=1.5pt]
+                        table[col sep=comma] {nonlinear-system-newton-opt.csv};
+                    \node[font=\scriptsize, right] at (axis cs:3,3)
+                        {$\vec{x}_0$};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\scriptsize\color{gray} contours of $\sum_i f_i(\vec{x})^2$}
+        \end{column}
+    \end{columns}
+\end{frame}

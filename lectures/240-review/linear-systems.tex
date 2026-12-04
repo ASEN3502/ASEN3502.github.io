@@ -1,0 +1,58 @@
+\begin{frame}{Linear Systems}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      Basic Algorithms
+      \begin{itemize}
+        \item Gaussian Elimination
+        \item LU Factorization
+          \begin{itemize}
+            \item Can calculate $A^{-1}$ by solving
+              $A\vec{x} = \vec{e}_k$ for each column $k$ of $A^{-1}$
+          \end{itemize}
+      \end{itemize}
+      \medskip
+      \centering
+      \scalebox{0.85}{\input{lu-diagram}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \pause
+      \fontsize{6.2}{7.0}\selectfont
+      \textbf{Gaussian elimination} with
+      \textbf{\textcolor{red}{partial pivoting}}
+      \quad $\tfrac{2}{3}n^3 + O(n^2)$ flops
+      \par\smallskip
+      \input{gauss-pivot-alg}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Linear Systems}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      When will these fail?
+      \begin{itemize}
+        \item Divide by zero (solution: pivoting)
+        \pause
+        \item $A$ is singular $\Leftrightarrow$ no unique solution
+          $\Leftrightarrow$ $\det A = 0$ $\Leftrightarrow$ $A$ not full rank
+          $\Leftrightarrow$ $A^{-1}$ does not exist
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \input{cond-roundoff-plot}
+    \end{column}
+  \end{columns}
+
+  \pause
+  \vfill
+  \small
+  Close to singular $\Rightarrow$ high condition number:
+  \[
+    \cond(A) = \|A\|\,\|A^{-1}\| \qquad\qquad
+    \frac{\|\Delta\vec{x}\|}{\|\vec{x}\|} \le \cond(A)\,\frac{\|\Delta A\|}{\|A\|}
+  \]
+  Roundoff alone gives $\|\Delta A\| / \|A\| \approx \epsilon$
+  (\texttt{eps}), so errors become meaningful as
+  $\cond(A) \to 1/\epsilon$.
+\end{frame}

@@ -22,6 +22,10 @@ slides, code, figures) is under **Materials**.
     lectures/<id>.pdf         exported by ./build-lectures.sh
     lectures/<id>/            optional directory of supporting material
 
+  A deck made in LaTeX instead of Xournal++ keeps its sources in
+  lectures/<id>/ and names its handout <name>-print.pdf;
+  ./build-lectures.sh copies that to lectures/<id>.pdf.
+
   The Demos column is built from the demo pages themselves: a page under
   demos/ with `lecture: <id>` in its front matter shows up in that lecture's
   row.
@@ -32,7 +36,7 @@ slides, code, figures) is under **Materials**.
   where those files are still on disk.
 {%- endcomment -%}
 
-{%- assign hidden_ext = ".aux .fdb_latexmk .fls .log .nav .out .snm .gz .toc .xopp" | split: " " -%}
+{%- assign hidden_ext = ".aux .fdb_latexmk .fls .log .nav .out .snm .gz .toc .vrb .xopp" | split: " " -%}
 {%- assign lecture_files = site.static_files | where_exp: "f", "f.path contains '/lectures/'" -%}
 
 {%- assign ids = "" | split: "" -%}
@@ -62,25 +66,49 @@ slides, code, figures) is under **Materials**.
     {%- assign pdf = lecture_files | where: "path", pdf_path | first -%}
     {%- assign dir_prefix = "/lectures/" | append: id | append: "/" -%}
     {%- assign in_dir = lecture_files | where_exp: "f", "f.path contains dir_prefix" -%}
-    {%- assign materials = "" | split: "" -%}
+    {%- comment -%} PDFs are listed first; everything else (sources, data, figures) is tucked under a nested toggle {%- endcomment -%}
+    {%- assign pdfs = "" | split: "" -%}
+    {%- assign sources = "" | split: "" -%}
     {%- for f in in_dir -%}
       {%- unless hidden_ext contains f.extname -%}
-        {%- assign materials = materials | push: f -%}
+        {%- if f.extname == ".pdf" -%}
+          {%- assign pdfs = pdfs | push: f -%}
+        {%- else -%}
+          {%- assign sources = sources | push: f -%}
+        {%- endif -%}
       {%- endunless -%}
     {%- endfor -%}
+    {%- assign n_materials = pdfs.size | plus: sources.size -%}
     <tr>
       <td>{{ id }}</td>
       <td>{% if pdf %}<a href="{{ pdf_path | relative_url }}">{{ id }}.pdf</a>{% else %}&mdash;{% endif %}</td>
       <td>
-        {%- if materials.size > 0 -%}
+        {%- if n_materials > 0 -%}
         <details>
-          <summary>{{ materials.size }} file{% if materials.size != 1 %}s{% endif %}</summary>
+          <summary>{{ n_materials }} file{% if n_materials != 1 %}s{% endif %}</summary>
+          {%- if pdfs.size > 0 -%}
           <ul>
-          {%- assign materials = materials | sort: "name" -%}
-          {%- for f in materials -%}
+          {%- assign pdfs = pdfs | sort: "name" -%}
+          {%- for f in pdfs -%}
             <li><a href="{{ f.path | relative_url }}">{{ f.name }}</a></li>
           {%- endfor -%}
           </ul>
+          {%- endif -%}
+          {%- if sources.size > 0 -%}
+          {%- assign sources = sources | sort: "name" -%}
+          {%- if pdfs.size > 0 -%}
+          <details>
+            <summary>{{ sources.size }} source file{% if sources.size != 1 %}s{% endif %}</summary>
+          {%- endif -%}
+            <ul>
+            {%- for f in sources -%}
+              <li><a href="{{ f.path | relative_url }}">{{ f.name }}</a></li>
+            {%- endfor -%}
+            </ul>
+          {%- if pdfs.size > 0 -%}
+          </details>
+          {%- endif -%}
+          {%- endif -%}
         </details>
         {%- else -%}&mdash;{%- endif -%}
       </td>

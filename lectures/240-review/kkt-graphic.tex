@@ -1,0 +1,33 @@
+% Title-slide graphic: the KKT Conditions demo (demos/kkt-conditions.md),
+% redrawn with the demo's functions and colors.
+%   f = (x1 - 2)^2 + 2 (x2 - 2)^2,  h = x1^2/4 - x2 - 0.5,  g = x1^2 + x2^2 - 4
+% Point: the corner h = 0, g = 0 at (1.949, 0.449), which is the KKT point,
+% with hand-set multipliers lambda = -3.5, sigma = 1.5 (the solved values are
+% -5.04 and 1.29) so that grad L is not zero.  Arrows are 0.2 * the vector,
+% as in the demo.
+\definecolor{kkf}{HTML}{123F63}
+\definecolor{kkh}{HTML}{7B3FA0}
+\definecolor{kkg}{HTML}{B06A00}
+\definecolor{kkl}{HTML}{0D8BFF}
+\begin{tikzpicture}[x=1cm, y=1cm, >={Stealth[length=6pt, width=5pt]}]
+    \clip (-2.8,-2.3) rectangle (4.4,3.3);
+    % contours of f
+    \foreach \k in {0,...,27} {
+        \pgfmathsetmacro{\c}{0.5 + 2.5*\k}
+        \draw[kkf!35, thin] (2,2) ellipse [x radius={sqrt(\c)}, y radius={sqrt(\c/2)}];
+    }
+    % g > 0 shaded, g = 0
+    \fill[kkg, opacity=0.10, even odd rule]
+        (-3,-3) rectangle (5,4) (0,0) circle [radius=2];
+    \draw[kkg, very thick] (0,0) circle [radius=2];
+    % h = 0
+    \draw[kkh, very thick, domain=-2.8:4.2, samples=60]
+        plot (\x, {\x*\x/4 - 0.5});
+    % gradient arrows
+    \coordinate (P) at (1.949,0.449);
+    \draw[->, kkl, line width=1.6pt] (P) -- ++(0.467,-0.271);
+    \draw[->, kkg, line width=1.6pt] (P) -- ++(1.169,0.270);
+    \draw[->, kkh, line width=1.6pt] (P) -- ++(-0.682,0.700);
+    \draw[->, kkf, line width=1.6pt] (P) -- ++(-0.020,-1.240);
+    \fill[white, draw=black, line width=1pt] (P) circle [radius=2.6pt];
+\end{tikzpicture}

@@ -1,0 +1,23 @@
+% Lab 1 conditioning / roundoff plot.  Data: julia cond-roundoff.jl
+\begin{tikzpicture}
+  \begin{loglogaxis}[
+      width=7.2cm, height=4.5cm,
+      xmin=1, xmax=1e14, ymin=1e-22, ymax=1e4,
+      xlabel={Stiffness $K$ (Lab 1 springs)},
+      ylabel={Difference from $K = \infty$ approx.},
+      label style={font=\scriptsize}, tick label style={font=\tiny},
+      grid=major, grid style={gray!25},
+      legend style={font=\tiny, at={(0.98,0.03)}, anchor=south east,
+        legend cell align=left, row sep=-2pt},
+      unbounded coords=jump,
+    ]
+    \addplot[blue!80!black, very thick] table[col sep=comma, x=K, y=double] {cond-roundoff.csv};
+    \addlegendentry{double}
+    \addplot[blue!80!black, dashed] table[col sep=comma, x=K, y expr=\thisrow{cond}*2.22e-16] {cond-roundoff.csv};
+    \addlegendentry{double, $\cond(A)\,\epsilon$ bound}
+    \addplot[red!80!black, very thick] table[col sep=comma, x=K, y=single] {cond-roundoff.csv};
+    \addlegendentry{single}
+    \addplot[red!80!black, dashed] table[col sep=comma, x=K, y expr=\thisrow{cond}*1.19e-7] {cond-roundoff.csv};
+    \addlegendentry{single, $\cond(A)\,\epsilon$ bound}
+  \end{loglogaxis}
+\end{tikzpicture}

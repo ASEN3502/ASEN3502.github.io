@@ -1,0 +1,30 @@
+% Gaussian elimination with partial pivoting, pivoting steps in red (as in
+% lectures/010-gauss-elimination/gauss-pivot-pseudocode.tex, but with \vec
+% notation).
+\begin{algorithm}[H]
+  \Input{$n \times n$ matrix $A$, right-hand side $\vec{b}$}
+  \Output{solution $\vec{x}$ of $A\vec{x} = \vec{b}$}
+  \BlankLine
+  \tcp{forward elimination}
+  \For{$c \leftarrow 1$ \KwTo $n-1$}{
+    \textcolor{red}{\tcp{find the largest entry in column $c$}}
+    \textcolor{red}{$p \leftarrow \operatorname{argmax}(\operatorname{abs}(A[c\!:\!n,\, c])) + c - 1$}\;
+    \textcolor{red}{\tcp{swap that row into the pivot position}}
+    \textcolor{red}{$A[c,\,:] \leftrightarrow A[p,\,:]$}\;
+    \textcolor{red}{$b[c] \leftrightarrow b[p]$}\;
+    \For{$r \leftarrow c+1$ \KwTo $n$}{
+      $f \leftarrow A[r,c] \,/\, A[c,c]$\;
+      $A[r,c\!:\!n] \leftarrow A[r,c\!:\!n] - f \cdot A[c,c\!:\!n]$\;
+      $b[r] \leftarrow b[r] - f \cdot b[c]$\;
+    }
+  }
+  \BlankLine
+  \tcp{back substitution}
+  \For{$r \leftarrow n, n-1, \ldots, 1$}{
+    $s \leftarrow b[r]$\;
+    \For{$j \leftarrow r+1$ \KwTo $n$}{
+      $s \leftarrow s - A[r,j] \cdot x[j]$\;
+    }
+    $x[r] \leftarrow s \,/\, A[r,r]$\;
+  }
+\end{algorithm}

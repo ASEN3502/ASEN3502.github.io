@@ -1,0 +1,8 @@
+% Print version of review.tex: Beamer's handout mode collapses every \pause
+% into one page per slide, and \printversion switches off the black title
+% and footer bands (see review.tex).
+%
+%   latexmk -pdf review-print.tex
+\PassOptionsToClass{handout}{beamer}
+\def\printversion{1}
+\input{review}

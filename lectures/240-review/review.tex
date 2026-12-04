@@ -1,0 +1,128 @@
+% ASEN 3502 final review.  One file per section so that two people can edit
+% different parts at once:
+%
+%   intro.tex                the five problems, what to know, what an algorithm is
+%   linear-systems.tex
+%   nonlinear-equations.tex
+%   tools.tex                big O, flop counting, roundoff, differentiation
+%
+%   latexmk -pdf review.tex          slides, with step-by-step reveals
+%   latexmk -pdf review-print.tex    print version: no reveals, no black bands
+%
+% Notation: vectors are \vec{x} throughout (not Chapra's {x}).  The one
+% exception is lu-diagram.tex, copied verbatim from the equation sheet.
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{default}
+% CU Boulder brand colors: gold, black, dark gray, light gray
+\definecolor{cugold}{HTML}{CFB87C}
+\definecolor{cudarkgray}{HTML}{565A5C}
+\definecolor{culightgray}{HTML}{A2A4A3}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{itemize item}{fg=cugold}
+\setbeamercolor{itemize subitem}{fg=cugold}
+\setbeamercolor{enumerate item}{fg=cudarkgray}
+\setbeamercolor{footnote mark}{fg=cudarkgray}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamertemplate{navigation symbols}{}
+% Print version (review-print.tex defines \printversion): plain bold titles
+% with a gold rule and just a slide number, to save ink.  Otherwise: black
+% title band and black footer band with the section tracker.
+\ifdefined\printversion
+\setbeamertemplate{frametitle}{%
+  \vspace{0.6ex}\usebeamerfont{frametitle}\insertframetitle\par
+  \vspace{0.3ex}{\color{cugold}\hrule height 2pt}%
+}
+\setbeamertemplate{footline}{\hfill{\scriptsize\color{cudarkgray}\insertframenumber}\hspace{1em}\vspace{0.6em}}
+\else
+% frame title: bold, on a full-width black band with a gold rule under it
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.3ex, dp=0.9ex, leftskip=1em]{frametitle band}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  \nointerlineskip
+  {\color{cugold}\hrule height 2pt}%
+}
+\setbeamercolor{frametitle band}{fg=cugold, bg=black}
+% footline: a black band listing the sections, with the current one in gold
+% and the rest dimmed, then the slide number
+\setbeamercolor{section in head/foot}{fg=cugold, bg=black}
+\setbeamerfont{section in head/foot}{size=\scriptsize}
+\setbeamertemplate{section in head/foot shaded}[default][45]
+\setbeamercolor{footline band}{fg=culightgray, bg=black}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=4.6mm, dp=0pt]{footline band}%
+    \raisebox{1.5mm}[0pt][0pt]{\hbox to \paperwidth{%
+      \insertsectionnavigationhorizontal{0.9\paperwidth}{\hskip 0.6em}{\hfill}%
+      \hfill{\scriptsize\insertframenumber}\hspace{1em}}}%
+  \end{beamercolorbox}}
+\fi
+
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{algorithm2e}
+
+\RestyleAlgo{plain}
+\DontPrintSemicolon
+\SetKwInOut{Input}{input}
+\SetKwInOut{Output}{output}
+\SetKwComment{Comment}{// }{}
+
+\lstdefinestyle{matlab}{
+  language=Matlab,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\ttfamily\scriptsize,
+  showstringspaces=false,
+  columns=fullflexible,
+  aboveskip=0pt, belowskip=0pt,
+}
+
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator*{\argmin}{argmin}
+
+% Section transition slides: gold title on black.  Not numbered, so slide
+% numbers match the print version, which leaves them out.  Set
+% \sectiondividerfalse before a \section that should not get one.
+\newif\ifsectiondivider \sectiondividertrue
+\AtBeginSection{%
+  \ifdefined\printversion\else\ifsectiondivider
+    {\setbeamercolor{background canvas}{bg=black}%
+     \begin{frame}[plain, noframenumbering]
+       \centering
+       {\Huge\bfseries\color{cugold}\insertsection\par}
+       \vspace{1.5ex}
+       {\color{cugold}\rule{0.3\paperwidth}{2pt}}
+     \end{frame}}%
+  \fi\fi
+}
+
+\begin{document}
+
+\input{backprop-graph-defs}
+
+\input{intro}
+\section{Linear Systems}
+\input{linear-systems}
+\section{Nonlinear Equations}
+\input{nonlinear-equations}
+\section{ODEs}
+\input{odes}
+\section{Optimization}
+\input{optimization}
+\section{Regression}
+\input{regression}
+\section{Tools}
+\input{tools}
+\sectiondividerfalse  % one slide: no transition needed
+\section{Exam}
+\input{keys-to-success}
+
+\end{document}

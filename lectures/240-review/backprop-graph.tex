@@ -1,0 +1,28 @@
+% Computational graph from the solutions of the staff handout
+% 230-backpropagation.tex, copied verbatim.  Needs backprop-graph-defs.tex.
+\begin{tikzpicture}[x=1in, y=1in]
+    % inputs, all on the left
+    \node[inp] (x) at (0,1.85) {$x$};
+    \node[inp] (a1) at (0,1.2) {$a_1$};
+    \node[inp] (a0) at (0,0) {$a_0$};
+    \node[inp] (y) at (0,-1.3) {$y$};
+    \foreach \n/\v in {x/2, a1/3, a0/-1, y/3} {
+        \node[left, font=\large] at (\n.west) {\fwd{$\v$}};
+    }
+    % operations
+    \node[op] (m) at (1.3,1.2) {$\times$};
+    \node[op] (a) at (2.6,0) {$+$};
+    \node[op] (d) at (3.95,0) {$-$};
+    \node[op] (sq) at (5.0,0) {$(\cdot)^2$};
+    \node[inp] (l) at (5.55,0) {$\ell$};
+    \node[right, font=\large] at (l.east) {\fwd{$= 4$}};
+    % edges: name and forward value above; local partial, chain rule, and partial of the loss below
+    \draw[edge] (x) -- node[lbl, above right=-3pt] {$\pd{c_1}{x} = a_1$} (m);
+    \draw[edge] (a1) -- node[lbl, below] {\bwd{c_1}{a_1}{x}{8}} (m);
+    \draw[edge] (a0) -- node[lbl, below] {\bwd{\hat{y}}{a_0}{1}{4}} (a);
+    \draw[edge, rounded corners=0.15in] (y) -| node[lbl, below, pos=0.25] {$\pd{c_2}{y} = -1$} (d);
+    \draw[edge, rounded corners=0.15in] (m) -| node[lbl, above, pos=0.25] {$c_1$ \fwd{$= 6$}} node[lbl, below, pos=0.25] {\bwd{\hat{y}}{c_1}{1}{4}} (a);
+    \draw[edge] (a) -- node[lbl, above] {$\hat{y}$ \fwd{$= 5$}} node[lbl, below] {\bwd{c_2}{\hat{y}}{1}{4}} (d);
+    \draw[edge] (d) -- node[lbl, above] {$c_2$ \fwd{$= 2$}} node[lbl, below] {$\pd{\ell}{c_2} = 2 c_2$\\[2pt] {\color{red}$\ev{\ell}{c_2} = 4$}} (sq);
+    \draw[edge] (sq) -- (l);
+\end{tikzpicture}

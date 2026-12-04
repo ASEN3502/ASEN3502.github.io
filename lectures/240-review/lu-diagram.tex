@@ -1,0 +1,36 @@
+% Copied verbatim from the equation sheet
+% (Computational-Methods-Staff/Exams/2026-Exam-3/Equation-Sheet.tex), so it
+% keeps Chapra's [A]{x} notation.
+\begin{tikzpicture}[>=Stealth, every node/.style={inner xsep=0pt,inner ysep=1.5pt},
+    arr/.style={->,thick}, eq/.style={inner xsep=0.3em}, y=8mm, x=10mm]
+    % row 0: [A]{x} = {b}
+    \node (A0) at (0,0) {$[A]$};
+    \node (x0) at (A0.east) [anchor=west] {$\{x\}$};
+    \node (e0) at (x0.east) [anchor=west,eq] {$=$};
+    \node (b0) at (e0.east) [anchor=west] {$\{b\}$};
+    % row 1: [U]  [L]
+    \node (U1) at (-1.6,-1) {$[U]$};
+    \node (L1) at (0,-1) {$[L]$};
+    % row 2: [L]{d} = [P]{b}, with [L] under L1
+    \node (L2) at (0,-2) {$[L]$};
+    \node (d2) at (L2.east) [anchor=west] {$\{d\}$};
+    \node (e2) at (d2.east) [anchor=west,eq] {$=$};
+    \node (P2) at (e2.east) [anchor=west] {$[P]$};
+    \node (b2) at (P2.east) [anchor=west] {$\{b\}$};
+    % row 3: [U]{x} = {d}, with [U] under U1
+    \node (U3) at (-1.6,-3) {$[U]$};
+    \node (x3) at (U3.east) [anchor=west] {$\{x\}$};
+    \node (e3) at (x3.east) [anchor=west,eq] {$=$};
+    \node (d3) at (e3.east) [anchor=west] {$\{d\}$};
+    % row 4: boxed {x} under x3
+    \node (x4) at (x3 |- 0,-4) [draw, thick, rounded corners=1pt, inner xsep=3pt, inner ysep=3pt] {$\{x\}$};
+    % arrows, symbol to symbol
+    \draw[arr] (A0) -- (U1);
+    \draw[arr] (A0) -- (L1);
+    \draw[arr] (L1) -- (L2);
+    \draw[arr] (b0) -- (b2);
+    \draw[arr,densely dashed] (A0.south east) -- node[right,pos=0.3,inner xsep=5pt]{$[P]$} (P2);
+    \draw[arr] (d2) -- (d3);
+    \draw[arr] (U1) -- (U3);
+    \draw[arr] (x3) -- (x4);
+\end{tikzpicture}

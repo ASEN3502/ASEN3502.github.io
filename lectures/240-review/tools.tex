@@ -1,0 +1,216 @@
+\begin{frame}{Tool: Big O notation}
+  \fontsize{7.5}{9}\selectfont
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Growth:} $n \to \infty$, how fast does cost grow?
+
+      \smallskip
+      \colorbox{cugold!45}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering
+        \textbf{Big intuition:} for polynomial $O(n^k)$,
+        \textbf{lower order is better}}}
+
+      \smallskip
+      \textbf{Definition}\\
+      $f(n) = O(g(n))$ if there exist $c, n_0 > 0$ such that
+      \[ 0 \le f(n) \le c\,g(n) \quad \text{for all } n \ge n_0 \]
+      \textbf{Key rules}
+      \begin{itemize}
+        \item $c\,f(n) = O(f(n))$
+        \item $O(n^a) + O(n^b) = O(n^{\max(a,b)})$
+        \item $O(n^a) \cdot O(n^b) = O(n^{a+b})$
+      \end{itemize}
+      \textbf{Hierarchy} (best to worst)
+      {\scriptsize
+      \[ O(1) \subsetneq O(\log n) \subsetneq O(n) \subsetneq O(n^k)
+         \subsetneq O(a^n) \subsetneq O(n!) \]}
+      \textbf{Examples}
+      \begin{itemize}
+        \item $O(\log n)$: bisection $f$ calls, $n = \Delta x / E_s$
+        \item $O(n^2)$: triangular solve
+        \item $O(n^3)$: Gaussian elimination, $\tfrac{2}{3}n^3 + O(n^2)$
+        \item $O(n!)$: Cramer's rule
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \pause
+      \textbf{Convergence:} $h \to 0$, how fast does error shrink?
+
+      \smallskip
+      \colorbox{cugold!45}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering
+        \textbf{Big intuition:} for polynomial $O(h^p)$,
+        \textbf{higher order is better}}}
+
+      \smallskip
+      \textbf{Definition}\\
+      $E(h) = O(g(h))$ if there exist $c, h_0 > 0$ such that
+      \[ |E(h)| \le c\,g(h) \quad \text{for all } 0 < h \le h_0 \]
+      \textbf{Key rules}
+      \begin{itemize}
+        \item $c\,h^p = O(h^p)$
+        \item $O(h^a) + O(h^b) = O(h^{\min(a,b)})$
+        \item $O(h^a) \cdot O(h^b) = O(h^{a+b})$
+      \end{itemize}
+      \textbf{Hierarchy} (best to worst)
+      {\scriptsize
+      \[ O(h^4) \subsetneq O(h^3) \subsetneq O(h^2) \subsetneq O(h)
+         \subsetneq O(1) \]}
+      \textbf{Examples}
+      \begin{itemize}
+        \item $O(h)$: Euler (global), forward difference
+        \item $O(h^2)$: Heun, midpoint (global), central difference
+        \item $O(h^4)$: classical RK4 (global)
+        \item Log-log slope:
+          $p \approx \dfrac{\log\left(E(h_1)/E(h_2)\right)}{\log\left(h_1/h_2\right)}$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tool: Counting flops}
+  Strategy:
+  \begin{enumerate}
+    \item Count the flops in each line
+    \pause
+    \item Determine the number of times each line is executed
+    \pause
+    \item Multiply flops per line by executions and add up to the total
+  \end{enumerate}
+
+  \pause
+  \vfill
+  Example: matrix-vector multiplication, $\vec{b} = A\vec{x}$ with $A$
+  $n \times n$
+
+  \medskip
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lccc@{}}
+    & 1. flops & 2. times executed & 3. product \\
+    \hline
+    \textbf{for} $r \leftarrow 1$ \textbf{to} $n$ \textbf{do} & & & \\
+    \quad $b[r] \leftarrow 0$ & $0$ & $n$ & $0$ \\
+    \quad \textbf{for} $c \leftarrow 1$ \textbf{to} $n$ \textbf{do} & & & \\
+    \quad\quad $b[r] \leftarrow b[r] + A[r,c] \cdot x[c]$ &
+      $2$ {\small ($+$ and $\cdot$)} & $n \cdot n = n^2$ & $2n^2$ \\
+    \hline
+    & & \textbf{Total:} & $2n^2$ flops $= O(n^2)$
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Tool: Recognizing roundoff error}
+  \small
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \textbf{Integers:} bits (1 or 0) are binary place values
+
+      \medskip
+      \centering
+      \begin{tikzpicture}[x=0.62cm, y=0.48cm, font=\footnotesize]
+        % place values, then one row of bits per number
+        \foreach \v [count=\i] in {128, 64, 32, 16, 8, 4, 2, 1}
+          \node[font=\tiny, gray] at (\i, 0) {\v};
+        \foreach \bits/\num [count=\r] in {
+            {0,0,0,0,0,0,1,1}/3,
+            {1,0,0,0,1,0,0,1}/137,
+            {0,0,1,0,1,0,1,1}/43} {
+          \node[left] at (0.4, -\r) {\num};
+          \foreach \b [count=\i] in \bits
+            \node[draw, minimum width=0.62cm, minimum height=0.48cm,
+              inner sep=0pt] at (\i, -\r) {\b};
+        }
+        \draw[decorate, decoration={brace, amplitude=4pt}]
+          (0.5, 0.45) -- (8.5, 0.45) node[midway, above=3pt, font=\tiny] {1 byte};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \pause
+      \texttt{eps(x)}: distance from \texttt{x} to the next floating point
+      number above \texttt{x}
+      \[ \epsilon_\text{double} \approx 2.22 \times 10^{-16} \qquad
+         \epsilon_\text{single} \approx 1.19 \times 10^{-7} \]
+
+      Rough error estimate for $A\vec{x} = \vec{b}$:
+      \[ \frac{\|\Delta\vec{x}\|}{\|\vec{x}\|} \lesssim \cond(A)\,\epsilon \]
+    \end{column}
+  \end{columns}
+
+  \pause
+  \vfill
+  \textbf{Floating point (IEEE 754):} scientific notation in binary
+
+  \smallskip
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \node[anchor=east] (formula) at (-0.6, 0.3)
+      {$\pm\,(1 + f) \times 2^{\,e - 127}$};
+    \node[font=\tiny, gray, below=0pt of formula, xshift=-1.1em] {mantissa $f$};
+    \node[font=\tiny, gray, above=-2pt of formula, xshift=2.6em] {exponent $e$};
+    % sign | exponent | mantissa
+    \draw[thick] (0, 0) rectangle (0.45, 0.6) node[midway, rotate=90, font=\tiny] {sign};
+    \draw[thick] (0.45, 0) rectangle (2.6, 0.6) node[midway] {exponent};
+    \draw[thick] (2.6, 0) rectangle (8.6, 0.6) node[midway] {mantissa};
+    \foreach \y/\name/\e/\m/\tot in {
+        -0.5/single/8/{23 $\approx$ 7 decimal digits}/{= 32 bits},
+        -1.3/double/11/{52 $\approx$ 15 decimal digits}/{= 64 bits}} {
+      \node[anchor=east] at (-0.2, \y) {\name};
+      \node at (0.225, \y) {1};
+      \draw[decorate, decoration={brace, mirror, amplitude=3pt}]
+        (0.5, \y+0.38) -- (2.55, \y+0.38);
+      \node at (1.525, \y) {\e};
+      \draw[decorate, decoration={brace, mirror, amplitude=3pt}]
+        (2.65, \y+0.38) -- (8.55, \y+0.38);
+      \node at (5.6, \y) {\m};
+      \node[anchor=west] at (8.8, \y) {\tot};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Tool: Differentiation}
+  \footnotesize
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.29\textwidth}
+      \centering\textbf{1. Analytical}\par\medskip
+      \raggedright
+      By hand, or with a computer algebra system (e.g. the Symbolic Toolbox).
+      \begin{itemize}
+        \item Exact
+        \item High potential for mistakes
+      \end{itemize}
+      Check it against a finite difference.
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \pause
+      \centering\textbf{2. Numerical}\par\medskip
+      \raggedright
+      Forward, error $O(h)$:
+      \[ f'(x) \approx \frac{f(x+h) - f(x)}{h} \]
+      Central, error $O(h^2)$:
+      \[ f'(x) \approx \frac{f(x+h) - f(x-h)}{2h} \]
+      Jacobian column $j$:
+      \[ \frac{\partial \vec{f}}{\partial x_j} \approx
+         \frac{\vec{f}(\vec{x} + h\vec{e}_j) - \vec{f}(\vec{x})}{h} \]
+      \begin{itemize}
+        \item Step size $h \approx \sqrt{\epsilon}\,x$
+        \item Computationally expensive
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \pause
+      \centering\textbf{3. Automatic}\par\medskip
+      \raggedright
+      Reverse mode (backpropagation) on a computational graph:
+
+      \smallskip
+      \resizebox{\linewidth}{!}{\input{backprop-graph}}
+
+      \smallskip
+      \begin{itemize}
+        \item Forward pass: compute each value
+        \item Backward pass: chain rule, from $\ell$ back to $a_0$ and $a_1$
+        \item Tracks the exact derivative through each operation
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
