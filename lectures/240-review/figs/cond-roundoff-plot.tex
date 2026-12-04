@@ -1,3 +1,8 @@
+% Figure for the slide "Linear Systems: conditioning" (linear-systems.tex).
+% latexmk builds this to figs/cond-roundoff-plot.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
 % Lab 1 conditioning / roundoff plot.  Data: julia cond-roundoff.jl
 \begin{tikzpicture}
   \begin{loglogaxis}[
@@ -21,3 +26,4 @@
     \addlegendentry{single, $\cond(A)\,\epsilon$ bound}
   \end{loglogaxis}
 \end{tikzpicture}
+\end{document}

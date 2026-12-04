@@ -1,3 +1,8 @@
+% Figure for the slide "Tool: Differentiation" (tools.tex).
+% latexmk builds this to figs/backprop-graph.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
 % Computational graph from the solutions of the staff handout
 % 230-backpropagation.tex, copied verbatim.  Needs backprop-graph-defs.tex.
 \begin{tikzpicture}[x=1in, y=1in]
@@ -26,3 +31,4 @@
     \draw[edge] (d) -- node[lbl, above] {$c_2$ \fwd{$= 2$}} node[lbl, below] {$\pd{\ell}{c_2} = 2 c_2$\\[2pt] {\color{red}$\ev{\ell}{c_2} = 4$}} (sq);
     \draw[edge] (sq) -- (l);
 \end{tikzpicture}
+\end{document}

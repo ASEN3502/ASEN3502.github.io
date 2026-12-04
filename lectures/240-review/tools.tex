@@ -170,7 +170,7 @@
   \footnotesize
   \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
   \begin{columns}[T]
-    \begin{column}{0.29\textwidth}
+    \begin{column}{0.24\textwidth}
       \centering\textbf{1. Analytical}\par\medskip
       \raggedright
       By hand, or with a computer algebra system (e.g. the Symbolic Toolbox).
@@ -180,21 +180,29 @@
       \end{itemize}
       Check it against a finite difference.
     \end{column}
-    \begin{column}{0.35\textwidth}
+    \begin{column}{0.40\textwidth}
       \pause
       \centering\textbf{2. Numerical}\par\medskip
       \raggedright
-      Forward, error $O(h)$:
-      \[ f'(x) \approx \frac{f(x+h) - f(x)}{h} \]
-      Central, error $O(h^2)$:
-      \[ f'(x) \approx \frac{f(x+h) - f(x-h)}{2h} \]
-      Jacobian column $j$:
-      \[ \frac{\partial \vec{f}}{\partial x_j} \approx
-         \frac{\vec{f}(\vec{x} + h\vec{e}_j) - \vec{f}(\vec{x})}{h} \]
+      \renewcommand{\arraystretch}{2.1}
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+        \shortstack[l]{Forward\\$O(h)$} &
+          $f'(x) \approx \dfrac{f(x+h) - f(x)}{h}$ \\
+        \shortstack[l]{Central\\$O(h^2)$} &
+          $f'(x) \approx \dfrac{f(x+h) - f(x-h)}{2h}$ \\
+        \shortstack[l]{Jacobian\\column $j$} &
+          $\dfrac{\partial \vec{f}}{\partial x_j} \approx
+           \dfrac{\vec{f}(\vec{x} + h\vec{e}_j) - \vec{f}(\vec{x})}{h}$
+      \end{tabular*}
+
+      \smallskip
       \begin{itemize}
         \item Step size $h \approx \sqrt{\epsilon}\,x$
         \item Computationally expensive
       \end{itemize}
+
+      \centering
+      \includegraphics{figs/fd-error-plot.pdf}
     \end{column}
     \begin{column}{0.32\textwidth}
       \pause
@@ -203,7 +211,7 @@
       Reverse mode (backpropagation) on a computational graph:
 
       \smallskip
-      \resizebox{\linewidth}{!}{\input{backprop-graph}}
+      \includegraphics[width=\linewidth]{figs/backprop-graph.pdf}
 
       \smallskip
       \begin{itemize}

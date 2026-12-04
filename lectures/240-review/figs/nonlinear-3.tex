@@ -1,0 +1,24 @@
+% Figure for the slide "Nonlinear Equations: Newton-Raphson and Secant" (nonlinear-equations.tex).
+% latexmk builds this to figs/nonlinear-3.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[nlaxis, width=6.8cm, height=4.6cm,
+            xmin=1.4, xmax=2.55, ymin=-0.9, ymax=5.4,
+            xtick=\empty, ytick=\empty]
+        \addplot[blue!80!black, very thick, domain=1.4:2.45]
+            {exp(x) - 4*sqrt(x)};
+        \draw[gray, dashed] (axis cs:2.4,0) -- (axis cs:2.4,4.826);
+        \draw[gray, dashed] (axis cs:1.904,0) -- (axis cs:1.904,1.194);
+        \draw[red, thick] (axis cs:2.4,4.826) -- (axis cs:1.904,0);
+        \draw[red, thick] (axis cs:1.904,1.194) -- (axis cs:1.677,0);
+        \addplot[only marks, mark=*, mark size=1.5pt] coordinates
+            {(2.4,4.826) (1.904,1.194)};
+        \node[font=\scriptsize, below] at (axis cs:2.4,0) {$x_i$};
+        \node[font=\scriptsize, below] at (axis cs:1.93,0) {$x_{i+1}$};
+        \node[font=\scriptsize, below] at (axis cs:1.66,0) {$x_{i+2}$};
+        \node[red, font=\tiny, right] at (axis cs:2.17,2.4) {tangent};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

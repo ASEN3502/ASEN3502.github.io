@@ -1,0 +1,18 @@
+# Figures are compiled once, on their own, and included in the slides as PDFs:
+# figs/NAME.tex -> figs/NAME.pdf.  latexmk rebuilds a figure when its .tex,
+# fig-preamble.tex, or a .csv file it plots changes.
+add_cus_dep('tex', 'pdf', 0, 'buildfig');
+sub buildfig {
+    my $base = shift;
+    # latexmk also offers this rule other PDFs that have a .tex beside them
+    # (beamer's icons); leave those alone
+    return 0 unless $base =~ m{^figs/};
+    rdb_ensure_file($rule, 'fig-preamble.tex');
+    if (open(my $fh, '<', "$base.tex")) {
+        while (<$fh>) {
+            rdb_ensure_file($rule, $1) while /\{([\w-]+\.csv)\}/g;
+        }
+        close($fh);
+    }
+    return system("pdflatex -interaction=batchmode -halt-on-error -output-directory=figs $base.tex > /dev/null");
+}

@@ -1,0 +1,18 @@
+% Figure for the slide "ODEs: Boundary Value Problems" (odes.tex).
+% latexmk builds this to figs/ode-11.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[odeaxis, width=6.6cm, height=5.4cm,
+            xmin=0, xmax=10.6, ymin=230, ymax=430,
+            xlabel={$x$}, ylabel={$T$},
+            xtick={0,10}, xticklabels={$0$, $L$},
+            ytick={300,400}, yticklabels={$T_a$, $T_b$}]
+        \addplot[black, very thick, domain=0:10]
+            {\rodT{20.4671}{79.5329}};
+        \addplot[only marks, mark=*, red] coordinates
+            {(0,300) (10,400)};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

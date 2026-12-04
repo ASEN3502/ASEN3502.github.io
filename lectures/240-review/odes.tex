@@ -2,17 +2,6 @@
 % Examples: Chapra's xdot = 4 e^(0.8t) - 0.5x, x(0) = 2 (Runge-Kutta slides),
 % Chapra's pulse problem (adaptive), xdot = -a x (implicit), and Chapra's
 % heated rod (boundary value problems).
-\pgfplotsset{
-    odeaxis/.style={
-        axis lines=left, axis line style={thick},
-        tick label style={font=\tiny}, label style={font=\scriptsize},
-        legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8,
-            text opacity=1, legend cell align=left, row sep=-2pt},
-        samples=80,
-    },
-}
-% exact solution of Chapra's example, as a pgfplots expression in x (= t)
-\newcommand{\chapraexact}{4/1.3*(exp(0.8*x) - exp(-0.5*x)) + 2*exp(-0.5*x)}
 
 \begin{frame}{Ordinary Differential Equations}
     \[ \dot{\vec{x}} = \underbrace{\vec{f}(t, \vec{x})}_{\text{dynamics function}} \]
@@ -106,100 +95,11 @@
 
     \smallskip
     \makebox[\textwidth][c]{%
-        \begin{tikzpicture}
-            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
-                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
-                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                    title={Euler: $x_{i+1} = 5.000$}, title style={font=\scriptsize, yshift=-1ex}]
-                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
-                \addplot[red, thick] coordinates {(0,2) (1,5.0000)};
-                \addplot[red, only marks, mark=*, mark size=1.8pt] coordinates {(1,5.0000)};
-                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
-            \end{axis}
-        \end{tikzpicture}%
-        \begin{tikzpicture}
-            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
-                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
-                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                    title={Heun's: $x_{i+1} = 6.701$}, title style={font=\scriptsize, yshift=-1ex}]
-                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
-                \addplot[orange, thick] coordinates {(0,2) (1,6.7011)};
-                \addplot[orange, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.7011)};
-                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
-                % k_2 = 6.4022, evaluated at (1.00, 5.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:0.860,4.1037) -- (axis cs:1.140,5.8963);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:1.000,5.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:1.000,5.0000) {$k_2$};
-            \end{axis}
-        \end{tikzpicture}%
-        \begin{tikzpicture}
-            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
-                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
-                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                    title={Midpoint: $x_{i+1} = 6.217$}, title style={font=\scriptsize, yshift=-1ex}]
-                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
-                \addplot[green!55!black, thick] coordinates {(0,2) (1,6.2173)};
-                \addplot[green!55!black, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.2173)};
-                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
-                % k_2 = 4.2173, evaluated at (0.50, 3.5000)
-                \draw[black!70, line width=1.3pt] (axis cs:0.360,2.9096) -- (axis cs:0.640,4.0904);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,3.5000) circle (1.7pt);
-                \node[font=\tiny, right] at (axis cs:0.500,3.5000) {$k_2$};
-            \end{axis}
-        \end{tikzpicture}%
-        \begin{tikzpicture}
-            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
-                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
-                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                    title={Ralston's: $x_{i+1} = 6.442$}, title style={font=\scriptsize, yshift=-1ex}]
-                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
-                \addplot[violet, thick] coordinates {(0,2) (1,6.4423)};
-                \addplot[violet, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.4423)};
-                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
-                % k_2 = 5.1635, evaluated at (0.75, 4.2500)
-                \draw[black!70, line width=1.3pt] (axis cs:0.610,3.5271) -- (axis cs:0.890,4.9729);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.750,4.2500) circle (1.7pt);
-                \node[font=\tiny, right] at (axis cs:0.750,4.2500) {$k_2$};
-            \end{axis}
-        \end{tikzpicture}%
-        \begin{tikzpicture}
-            \begin{axis}[odeaxis, width=4.05cm, height=6.2cm,
-                    xmin=-0.18, xmax=1.22, ymin=1.2, ymax=7.4,
-                    xtick={0,1}, xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                    title={RK4: $x_{i+1} = 6.201$}, title style={font=\scriptsize, yshift=-1ex}]
-                \addplot[black, very thick, domain=0:1.05] {\chapraexact};
-                \addplot[blue, thick] coordinates {(0,2) (1,6.2010)};
-                \addplot[blue, only marks, mark=*, mark size=1.8pt] coordinates {(1,6.2010)};
-                % k_1 = 3.0000, evaluated at (0.00, 2.0000)
-                \draw[black!70, line width=1.3pt] (axis cs:-0.140,1.5800) -- (axis cs:0.140,2.4200);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.000,2.0000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.000,2.0000) {$k_1$};
-                % k_2 = 4.2173, evaluated at (0.50, 3.5000)
-                \draw[black!70, line width=1.3pt] (axis cs:0.360,2.9096) -- (axis cs:0.640,4.0904);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,3.5000) circle (1.7pt);
-                \node[font=\tiny, below right] at (axis cs:0.500,3.5000) {$k_2$};
-                % k_3 = 3.9130, evaluated at (0.50, 4.1086)
-                \draw[black!70, line width=1.3pt] (axis cs:0.360,3.5608) -- (axis cs:0.640,4.6565);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:0.500,4.1086) circle (1.7pt);
-                \node[font=\tiny, left] at (axis cs:0.500,4.1086) {$k_3$};
-                % k_4 = 5.9457, evaluated at (1.00, 5.9130)
-                \draw[black!70, line width=1.3pt] (axis cs:0.860,5.0806) -- (axis cs:1.140,6.7454);
-                \fill[white, draw=black, line width=0.7pt] (axis cs:1.000,5.9130) circle (1.7pt);
-                \node[font=\tiny, above left] at (axis cs:1.000,5.9130) {$k_4$};
-            \end{axis}
-        \end{tikzpicture}%
+        \includegraphics{figs/ode-1.pdf}
+        \includegraphics{figs/ode-2.pdf}
+        \includegraphics{figs/ode-3.pdf}
+        \includegraphics{figs/ode-4.pdf}
+        \includegraphics{figs/ode-5.pdf}
     }
 \end{frame}
 
@@ -207,23 +107,7 @@
     \begin{columns}[c]
         \begin{column}{0.5\textwidth}
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=7.2cm, height=6cm,
-                        xmin=0, xmax=2.5, ymin=1.5, ymax=17.5,
-                        xlabel={$t$}, ylabel={$x$}, xtick={0,1,2},
-                        legend pos=north west]
-                    \addplot[black, very thick, domain=0:2] {\chapraexact};
-                    \addlegendentry{exact}
-                    \addplot[red, thick, mark=*] table[col sep=comma]
-                        {ode-heun-1.0.csv};
-                    \addlegendentry{Heun's, $h = 1$}
-                    \addplot[blue, thick, mark=*, mark size=1.5pt]
-                        table[col sep=comma] {ode-heun-0.5.csv};
-                    \addlegendentry{Heun's, $h = 0.5$}
-                    \node[font=\tiny, right, red] at (axis cs:2.03,16.4) {error 1.48};
-                    \node[font=\tiny, right, blue] at (axis cs:2.03,15.1) {error 0.35};
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-6.pdf}
         \end{column}
         \begin{column}{0.48\textwidth}
           \pause
@@ -275,25 +159,7 @@
         \begin{column}{0.5\textwidth}
           \pause
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=7.4cm, height=5cm,
-                        xmin=0, xmax=4, ymin=0, ymax=3.6,
-                        xlabel={$t$}, ylabel={$x$},
-                        legend pos=north west]
-                    \addplot[gray!60, line width=2.5pt] table[col sep=comma]
-                        {ode-adaptive-reference.csv};
-                    \addlegendentry{exact}
-                    \addplot[red, thick, mark=*, mark size=1pt]
-                        table[col sep=comma] {ode-adaptive-large.csv};
-                    \addlegendentry{Euler, $h = 0.2$: 20 calls to $f$}
-                    \addplot[green!55!black, thick] table[col sep=comma]
-                        {ode-adaptive-small.csv};
-                    \addlegendentry{Euler, $h = 0.01$: 400 calls to $f$}
-                    \addplot[blue, thick, mark=*, mark size=1pt]
-                        table[col sep=comma] {ode-adaptive-adaptive.csv};
-                    \addlegendentry{adaptive Euler: 144 calls to $f$}
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-7.pdf}
         \end{column}
     \end{columns}
 
@@ -323,22 +189,7 @@
         \begin{column}{0.48\textwidth}
             \showfigure
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=7.2cm, height=6cm,
-                        xmin=0, xmax=1, ymin=0, ymax=1.08,
-                        xlabel={$t$}, ylabel={$x$}, xtick={0,0.75},
-                        xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
-                        legend pos=south west]
-                    % xdot = -x, x(0) = 1, h = 0.75
-                    \addplot[black, very thick, domain=0:0.95] {exp(-x)};
-                    \addlegendentry{exact}
-                    \addplot[red, thick, mark=*] coordinates {(0,1) (0.75,0.25)};
-                    \addlegendentry{explicit: slope at $t_i$}
-                    \addplot[blue, thick, mark=*] coordinates {(0,1) (0.75,0.5714)};
-                    \addlegendentry{implicit: slope at $t_{i+1}$}
-                    \draw[gray, dashed] (axis cs:0.75,0) -- (axis cs:0.75,1.0);
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-8.pdf}
         \end{column}
     \end{columns}
 \end{frame}
@@ -347,25 +198,13 @@
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \centering
-            More accurate? \pause \textbf{No}: both are $O(h)$
+            Is implicit Euler more accurate\\ than explicit Euler?
+
+            \pause
+            \textbf{No}: both have $O(h)$ global error
 
             \smallskip
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=6.8cm, height=4.8cm,
-                        xmin=0, xmax=2.1, ymin=0, ymax=17,
-                        xlabel={$t$}, legend pos=north west,
-                        title={$\dot{x} = x$, \; $h = 0.5$},
-                        title style={font=\scriptsize, yshift=-1ex}]
-                    \addplot[black, very thick, domain=0:2] {exp(x)};
-                    \addlegendentry{exact}
-                    \addplot[red, thick, mark=*, mark size=1.5pt] coordinates
-                        {(0,1) (0.5,1.5) (1,2.25) (1.5,3.375) (2,5.0625)};
-                    \addlegendentry{explicit}
-                    \addplot[blue, thick, mark=*, mark size=1.5pt] coordinates
-                        {(0,1) (0.5,2) (1,4) (1.5,8) (2,16)};
-                    \addlegendentry{implicit}
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-9.pdf}
         \end{column}
         \begin{column}{0.48\textwidth}
           \pause
@@ -373,25 +212,7 @@
             Advantage: \textbf{stability}
 
             \smallskip
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=6.8cm, height=4.8cm,
-                        xmin=0, xmax=3.1, ymin=-9, ymax=13,
-                        xlabel={$t$}, legend pos=north west,
-                        title={$\dot{x} = -5x$, \; $h = 0.5$},
-                        title style={font=\scriptsize, yshift=-1ex}]
-                    \addplot[black, very thick, domain=0:3, samples=150]
-                        {exp(-5*x)};
-                    \addlegendentry{exact}
-                    \addplot[red, thick, mark=*, mark size=1.5pt] coordinates
-                        {(0,1) (0.5,-1.5) (1,2.25) (1.5,-3.375) (2,5.0625)
-                         (2.5,-7.594) (3,11.391)};
-                    \addlegendentry{explicit}
-                    \addplot[blue, thick, mark=*, mark size=1.5pt] coordinates
-                        {(0,1) (0.5,0.2857) (1,0.0816) (1.5,0.0233)
-                         (2,0.0067) (2.5,0.0019) (3,0.0005)};
-                    \addlegendentry{implicit}
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-10.pdf}
         \end{column}
     \end{columns}
 
@@ -441,10 +262,6 @@
     \vfill
 \end{frame}
 
-% Heated rod: T'' + h'(Tinf - T) = 0, h' = 0.05, Tinf = 200, L = 10.
-% Solutions are T = 200 + A e^(lam x) + B e^(-lam x), lam = sqrt(0.05);
-% \rodT{A}{B} is that expression for pgfplots.  A, B from odes.jl.
-\newcommand{\rodT}[2]{200 + #1*exp(0.223607*x) + #2*exp(-0.223607*x)}
 
 \begin{frame}{ODEs: Boundary Value Problems}
     \begin{columns}[c]
@@ -466,18 +283,7 @@
         \end{column}
         \begin{column}{0.44\textwidth}
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=6.6cm, height=5.4cm,
-                        xmin=0, xmax=10.6, ymin=230, ymax=430,
-                        xlabel={$x$}, ylabel={$T$},
-                        xtick={0,10}, xticklabels={$0$, $L$},
-                        ytick={300,400}, yticklabels={$T_a$, $T_b$}]
-                    \addplot[black, very thick, domain=0:10]
-                        {\rodT{20.4671}{79.5329}};
-                    \addplot[only marks, mark=*, red] coordinates
-                        {(0,300) (10,400)};
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-11.pdf}
         \end{column}
     \end{columns}
 \end{frame}
@@ -507,23 +313,7 @@
         \begin{column}{0.48\textwidth}
             \showfigure
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=7cm, height=6cm,
-                        xmin=0, xmax=10.6, ymin=180, ymax=600,
-                        xlabel={$x$}, ylabel={$T$},
-                        xtick={0,10}, xticklabels={$0$, $L$},
-                        ytick={300,400}, yticklabels={$T_a$, $T_b$},
-                        legend pos=north west]
-                    \addplot[red, thick, domain=0:10] {\rodT{38.8197}{61.1803}};
-                    \addlegendentry{guess 1: too high}
-                    \addplot[orange, thick, domain=0:10] {\rodT{5.2786}{94.7214}};
-                    \addlegendentry{guess 2: too low}
-                    \addplot[blue, very thick, domain=0:10] {\rodT{20.4671}{79.5329}};
-                    \addlegendentry{after secant step}
-                    \addplot[only marks, mark=*, black] coordinates
-                        {(0,300) (10,400)};
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-12.pdf}
         \end{column}
     \end{columns}
 \end{frame}
@@ -561,28 +351,7 @@
         \end{column}
         \begin{column}{0.44\textwidth}
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[odeaxis, width=6.6cm, height=5.4cm,
-                        xmin=0, xmax=10.6, ymin=230, ymax=430,
-                        xlabel={$x$}, ylabel={$T$},
-                        xtick={0,2,4,6,8,10},
-                        xticklabels={$0$, , , , , $L$},
-                        ytick={300,400}, yticklabels={$T_a$, $T_b$},
-                        legend pos=north west]
-                    \addplot[gray, very thick, domain=0:10]
-                        {\rodT{20.4671}{79.5329}};
-                    \addlegendentry{exact}
-                    % node temperatures from odes.jl (dx = 2)
-                    \addplot[blue, thick, mark=*] coordinates
-                        {(0,300) (2,283.27) (4,283.19) (6,299.74)
-                         (8,336.25) (10,400)};
-                    \addlegendentry{finite difference}
-                    \node[font=\tiny, below] at (axis cs:2,283) {$T_1$};
-                    \node[font=\tiny, below] at (axis cs:4,283) {$T_2$};
-                    \node[font=\tiny, below right] at (axis cs:6,299) {$T_3$};
-                    \node[font=\tiny, below right] at (axis cs:8,336) {$T_4$};
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/ode-13.pdf}
         \end{column}
     \end{columns}
 \end{frame}

@@ -5,6 +5,9 @@
 %   linear-systems.tex
 %   nonlinear-equations.tex
 %   tools.tex                big O, flop counting, roundoff, differentiation
+%   figs/NAME.tex            one plot each, compiled once to figs/NAME.pdf by
+%                            latexmk (rule in latexmkrc) so that the slides
+%                            build quickly; shared styles in fig-preamble.tex
 %
 %   latexmk -pdf review.tex          slides, with step-by-step reveals
 %   latexmk -pdf review-print.tex    print version: no reveals, no black bands
@@ -14,10 +17,8 @@
 \documentclass[aspectratio=169]{beamer}
 
 \usetheme{default}
-% CU Boulder brand colors: gold, black, dark gray, light gray
-\definecolor{cugold}{HTML}{CFB87C}
-\definecolor{cudarkgray}{HTML}{565A5C}
-\definecolor{culightgray}{HTML}{A2A4A3}
+% packages, CU colors, plot styles and macros shared with the figures in figs/
+\input{fig-preamble}
 \setbeamercolor{background canvas}{bg=white}
 \setbeamercolor{structure}{fg=black}
 \setbeamercolor{normal text}{fg=black}
@@ -62,11 +63,6 @@
   \end{beamercolorbox}}
 \fi
 
-\usepackage{amsmath,amssymb}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 \usepackage{listings}
 \usepackage{algorithm2e}
 
@@ -85,8 +81,6 @@
   aboveskip=0pt, belowskip=0pt,
 }
 
-\DeclareMathOperator{\cond}{cond}
-\DeclareMathOperator*{\argmin}{argmin}
 
 % Reveal a figure in a later column at a chosen point in the text:
 % \figurehere in the text marks the step, and \showfigure at the start of
@@ -113,8 +107,6 @@
 }
 
 \begin{document}
-
-\input{backprop-graph-defs}
 
 \input{intro}
 \section{Linear Systems}

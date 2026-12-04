@@ -1,0 +1,22 @@
+% Figure for the slide "ODEs: Implicit Methods" (odes.tex).
+% latexmk builds this to figs/ode-8.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[odeaxis, width=7.2cm, height=6cm,
+            xmin=0, xmax=1, ymin=0, ymax=1.08,
+            xlabel={$t$}, ylabel={$x$}, xtick={0,0.75},
+            xticklabels={$t_i$, $t_{i+1}$}, ytick=\empty,
+            legend pos=south west]
+        % xdot = -x, x(0) = 1, h = 0.75
+        \addplot[black, very thick, domain=0:0.95] {exp(-x)};
+        \addlegendentry{exact}
+        \addplot[red, thick, mark=*] coordinates {(0,1) (0.75,0.25)};
+        \addlegendentry{explicit: slope at $t_i$}
+        \addplot[blue, thick, mark=*] coordinates {(0,1) (0.75,0.5714)};
+        \addlegendentry{implicit: slope at $t_{i+1}$}
+        \draw[gray, dashed] (axis cs:0.75,0) -- (axis cs:0.75,1.0);
+    \end{axis}
+\end{tikzpicture}
+\end{document}

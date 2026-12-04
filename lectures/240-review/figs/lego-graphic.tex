@@ -1,0 +1,46 @@
+% Figure for the slide "title slide" (intro.tex).
+% latexmk builds this to figs/lego-graphic.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+% Title-slide graphic: a stack of building bricks.  Just for looks.
+% Each brick is x / layer / width (in studs) / color; all are 2 studs deep.
+% Listed bottom layer first and left to right so that later bricks cover
+% earlier ones correctly.
+\begin{tikzpicture}[
+    x={(0.62cm, 0cm)}, y={(0.28cm, 0.19cm)}, z={(0cm, 0.62cm)},
+    line join=round, line width=0.3pt]
+  \definecolor{brickred}{HTML}{B5382F}
+  \definecolor{brickblue}{HTML}{2F5F9E}
+  \foreach \bx/\layer/\bw/\c in {
+      0/0/4/cugold, 4/0/4/cudarkgray, 8/0/4/brickblue,
+      1/1/4/brickred, 5/1/2/culightgray, 7/1/4/cugold,
+      3/2/4/brickblue, 7/2/2/cudarkgray,
+      4/3/4/cugold} {
+    \pgfmathsetmacro{\bz}{1.2*\layer}
+    \pgfmathsetmacro{\tz}{\bz + 1.2}
+    \pgfmathsetmacro{\ex}{\bx + \bw}
+    % front, right, top faces
+    \filldraw[fill=\c, draw=\c!55!black]
+      (\bx, 0, \bz) -- (\ex, 0, \bz) -- (\ex, 0, \tz) -- (\bx, 0, \tz) -- cycle;
+    \filldraw[fill=\c!70!black, draw=\c!55!black]
+      (\ex, 0, \bz) -- (\ex, 2, \bz) -- (\ex, 2, \tz) -- (\ex, 0, \tz) -- cycle;
+    \filldraw[fill=\c!75!white, draw=\c!55!black]
+      (\bx, 0, \tz) -- (\ex, 0, \tz) -- (\ex, 2, \tz) -- (\bx, 2, \tz) -- cycle;
+    % studs: back row first
+    \foreach \sy in {1.5, 0.5} {
+      \foreach \i in {1, ..., \bw} {
+        \pgfmathsetmacro{\sx}{\bx + \i - 0.5}
+        \foreach \dz in {0, 0.07, 0.14} {
+          \fill[\c!85!black]
+            plot[variable=\t, domain=0:345, samples=24, smooth cycle]
+              ({\sx + 0.3*cos(\t)}, {\sy + 0.3*sin(\t)}, {\tz + \dz});
+        }
+        \filldraw[fill=\c!75!white, draw=\c!55!black]
+          plot[variable=\t, domain=0:345, samples=24, smooth cycle]
+            ({\sx + 0.3*cos(\t)}, {\sy + 0.3*sin(\t)}, {\tz + 0.21});
+      }
+    }
+  }
+\end{tikzpicture}
+\end{document}

@@ -1,3 +1,8 @@
+% Figure for the slide "Constrained Optimization: KKT" (optimization.tex).
+% latexmk builds this to figs/kkt-graphic.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
 % Title-slide graphic: the KKT Conditions demo (demos/kkt-conditions.md),
 % redrawn with the demo's functions and colors.
 %   f = (x1 - 2)^2 + 2 (x2 - 2)^2,  h = x1^2/4 - x2 - 0.5,  g = x1^2 + x2^2 - 4
@@ -31,3 +36,4 @@
     \draw[->, kkf, line width=1.6pt] (P) -- ++(-0.020,-1.240);
     \fill[white, draw=black, line width=1pt] (P) circle [radius=2.6pt];
 \end{tikzpicture}
+\end{document}

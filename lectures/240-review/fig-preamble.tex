@@ -1,0 +1,88 @@
+% Packages, colors, plot styles and macros shared by review.tex and the
+% standalone figures in figs/.  Change a style here and every figure that
+% uses it is rebuilt.
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% CU Boulder brand colors: gold, black, dark gray, light gray
+\definecolor{cugold}{HTML}{CFB87C}
+\definecolor{cudarkgray}{HTML}{565A5C}
+\definecolor{culightgray}{HTML}{A2A4A3}
+
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator*{\argmin}{argmin}
+
+\pgfplotsset{
+    nlaxis/.style={
+        axis lines=middle, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        samples=80, clip=false,
+    },
+}
+
+% Zero contours of the systems example, shared by the next two frames.
+\newcommand{\nlsystemcontours}{
+    \addplot[blue!80!black, very thick] table[col sep=comma]
+        {nonlinear-system-f1.csv};
+    \addplot[orange!85!black, very thick] table[col sep=comma]
+        {nonlinear-system-f2.csv};
+    \node[blue!80!black, font=\scriptsize] at (axis cs:2.1,-2.0) {$f_1 = 0$};
+    \node[orange!85!black, font=\scriptsize, right] at (axis cs:-1.9,-3.0) {$f_2 = 0$};
+}
+
+\pgfplotsset{
+    odeaxis/.style={
+        axis lines=left, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8,
+            text opacity=1, legend cell align=left, row sep=-2pt},
+        samples=80,
+    },
+}
+
+% exact solution of Chapra's example, as a pgfplots expression in x (= t)
+\newcommand{\chapraexact}{4/1.3*(exp(0.8*x) - exp(-0.5*x)) + 2*exp(-0.5*x)}
+
+% Heated rod: T'' + h'(Tinf - T) = 0, h' = 0.05, Tinf = 200, L = 10.
+% Solutions are T = 200 + A e^(lam x) + B e^(-lam x), lam = sqrt(0.05);
+% \rodT{A}{B} is that expression for pgfplots.  A, B from odes.jl.
+\newcommand{\rodT}[2]{200 + #1*exp(0.223607*x) + #2*exp(-0.223607*x)}
+
+% small surface plot for the Hessian slide (defined outside the frame: # is
+% not allowed inside a non-fragile frame)
+\newcommand{\surfplot}[1]{%
+    \begin{tikzpicture}
+        \begin{axis}[hide axis, width=3.6cm, height=3.6cm,
+                view={30}{30}, colormap/viridis]
+            \addplot3[surf, samples=11, domain=-1:1] {#1};
+        \end{axis}
+    \end{tikzpicture}}
+
+\pgfplotsset{
+    regaxis/.style={
+        axis lines=left, axis line style={thick},
+        tick label style={font=\tiny}, label style={font=\scriptsize},
+        legend style={font=\tiny, draw=none, fill=white, fill opacity=0.8,
+            text opacity=1, legend cell align=left, row sep=-2pt},
+    },
+}
+
+% Styles and macros for backprop-graph.tex, copied from the staff handout
+% 230-backpropagation.tex.  Input from review.tex outside any frame, because
+% macros with arguments cannot be defined inside a normal Beamer frame.
+\tikzset{
+    op/.style={circle, draw, thick, minimum size=0.38in, inner sep=0pt},
+    inp/.style={inner sep=2pt, font=\large},
+    edge/.style={-{Stealth[length=6pt]}, thick},
+    lbl/.style={inner sep=3pt, align=center, font=\small},
+}
+
+% Colors as in lecture: black is programmed into the computer, gray is notes, blue is the forward pass, red is the backward pass.
+\newcommand{\fwd}[1]{{\color{blue}#1}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\ev}[2]{\left.\pd{#1}{#2}\right|} % evaluated at the current parameters and data point
+% Below an edge carrying #2 into the node that outputs #1: local partial #3, chain rule through #1, number #4.
+\newcommand{\bwd}[4]{$\pd{#1}{#2} = #3$\\[2pt] {\color{gray}$\ev{\ell}{#2} = \ev{#1}{#2} \ev{\ell}{#1}$}\\[2pt] {\color{red}$\ev{\ell}{#2} = #4$}}

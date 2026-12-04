@@ -1,0 +1,23 @@
+% Figure for the slide "Regression: Evaluation" (regression.tex).
+% latexmk builds this to figs/regression-2.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\small
+\begin{tikzpicture}
+    \begin{semilogyaxis}[regaxis, width=6.8cm, height=6cm,
+            xmin=-0.3, xmax=9.3, ymin=0.07, ymax=30,
+            xlabel={polynomial order}, ylabel={RMSE},
+            xtick={0,...,9}, legend pos=north west]
+        \addplot[black, thick, mark=*] table[col sep=comma,
+            x=order, y=train] {regression-rmse.csv};
+        \addlegendentry{$\text{RMSE}_\text{train}$}
+        \addplot[red, thick, mark=star, mark size=3pt]
+            table[col sep=comma, x=order, y=test]
+            {regression-rmse.csv};
+        \addlegendentry{$\text{RMSE}_\text{test}$}
+        \node[font=\tiny] at (axis cs:1,0.16) {underfit};
+        \node[font=\tiny] at (axis cs:7.6,1.6) {overfit};
+    \end{semilogyaxis}
+\end{tikzpicture}
+\end{document}

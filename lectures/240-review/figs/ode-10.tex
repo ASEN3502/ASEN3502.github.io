@@ -1,0 +1,25 @@
+% Figure for the slide "ODEs: Implicit Methods" (odes.tex).
+% latexmk builds this to figs/ode-10.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[odeaxis, width=6.8cm, height=4.8cm,
+            xmin=0, xmax=3.1, ymin=-9, ymax=13,
+            xlabel={$t$}, legend pos=north west,
+            title={$\dot{x} = -5x$, \; $h = 0.5$},
+            title style={font=\scriptsize, yshift=-1ex}]
+        \addplot[black, very thick, domain=0:3, samples=150]
+            {exp(-5*x)};
+        \addlegendentry{exact}
+        \addplot[red, thick, mark=*, mark size=1.5pt] coordinates
+            {(0,1) (0.5,-1.5) (1,2.25) (1.5,-3.375) (2,5.0625)
+             (2.5,-7.594) (3,11.391)};
+        \addlegendentry{explicit}
+        \addplot[blue, thick, mark=*, mark size=1.5pt] coordinates
+            {(0,1) (0.5,0.2857) (1,0.0816) (1.5,0.0233)
+             (2,0.0067) (2.5,0.0019) (3,0.0005)};
+        \addlegendentry{implicit}
+    \end{axis}
+\end{tikzpicture}
+\end{document}

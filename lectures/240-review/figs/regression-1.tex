@@ -1,0 +1,23 @@
+% Figure for the slide "Regression" (regression.tex).
+% latexmk builds this to figs/regression-1.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[regaxis, width=7.4cm, height=6cm,
+            xmin=0, xmax=4.1, ymin=-0.4, ymax=2.4,
+            xlabel={$x$}, ylabel={$y$},
+            legend style={at={(0.5,-0.24)}, anchor=north},
+            legend columns=2]
+        \addplot[only marks, mark=*, black] table[col sep=comma]
+            {regression-train.csv};
+        \addlegendentry{training data}
+        \addplot[only marks, mark=star, mark size=3pt, red, thick]
+            table[col sep=comma] {regression-test.csv};
+        \addlegendentry{test data}
+        \addplot[blue, very thick] table[col sep=comma, x=x, y=cubic]
+            {regression-fit.csv};
+        \addlegendentry{model $\hat{y} = m(x; \theta^*)$}
+    \end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,26 @@
+% Figure for the slide "ODEs: Runge-Kutta Methods (Adaptive Step Size)" (odes.tex).
+% latexmk builds this to figs/ode-7.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\fontsize{7}{8.6}\selectfont
+\begin{tikzpicture}
+    \begin{axis}[odeaxis, width=7.4cm, height=5cm,
+            xmin=0, xmax=4, ymin=0, ymax=3.6,
+            xlabel={$t$}, ylabel={$x$},
+            legend pos=north west]
+        \addplot[gray!60, line width=2.5pt] table[col sep=comma]
+            {ode-adaptive-reference.csv};
+        \addlegendentry{exact}
+        \addplot[red, thick, mark=*, mark size=1pt]
+            table[col sep=comma] {ode-adaptive-large.csv};
+        \addlegendentry{Euler, $h = 0.2$: 20 calls to $f$}
+        \addplot[green!55!black, thick] table[col sep=comma]
+            {ode-adaptive-small.csv};
+        \addlegendentry{Euler, $h = 0.01$: 400 calls to $f$}
+        \addplot[blue, thick, mark=*, mark size=1pt]
+            table[col sep=comma] {ode-adaptive-adaptive.csv};
+        \addlegendentry{adaptive Euler: 144 calls to $f$}
+    \end{axis}
+\end{tikzpicture}
+\end{document}

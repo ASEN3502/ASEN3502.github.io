@@ -1,0 +1,23 @@
+% Figure for the slide "ODEs: Boundary Value Problems (Shooting)" (odes.tex).
+% latexmk builds this to figs/ode-12.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[odeaxis, width=7cm, height=6cm,
+            xmin=0, xmax=10.6, ymin=180, ymax=600,
+            xlabel={$x$}, ylabel={$T$},
+            xtick={0,10}, xticklabels={$0$, $L$},
+            ytick={300,400}, yticklabels={$T_a$, $T_b$},
+            legend pos=north west]
+        \addplot[red, thick, domain=0:10] {\rodT{38.8197}{61.1803}};
+        \addlegendentry{guess 1: too high}
+        \addplot[orange, thick, domain=0:10] {\rodT{5.2786}{94.7214}};
+        \addlegendentry{guess 2: too low}
+        \addplot[blue, very thick, domain=0:10] {\rodT{20.4671}{79.5329}};
+        \addlegendentry{after secant step}
+        \addplot[only marks, mark=*, black] coordinates
+            {(0,300) (10,400)};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

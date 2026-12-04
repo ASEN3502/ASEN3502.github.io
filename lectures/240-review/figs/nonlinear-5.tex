@@ -1,0 +1,20 @@
+% Figure for the slide "Systems of Nonlinear Equations" (nonlinear-equations.tex).
+% latexmk builds this to figs/nonlinear-5.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[nlaxis, clip=true, width=6.6cm, height=6.6cm,
+            axis equal image, xmin=-3.2, xmax=3.7, ymin=-3.2, ymax=3.7,
+            xtick={-2,2}, ytick={-2,2},
+            xlabel={$x_1$}, ylabel={$x_2$}]
+        \nlsystemcontours
+        \addplot[only marks, mark=*, red] coordinates
+            {(1.2180,1.8206) (-1.8206,-1.2180)};
+        \node[red, font=\scriptsize, above left] at
+            (axis cs:1.2,1.85) {root};
+        \node[red, font=\scriptsize, above left] at
+            (axis cs:-1.85,-1.2) {root};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

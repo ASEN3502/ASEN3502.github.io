@@ -35,5 +35,8 @@ syllabus.pdf
 *.toc
 *.vrb
 
+# Figure PDFs that latexmk builds from lectures/<id>/figs/*.tex
+lectures/*/figs/*.pdf
+
 # Xournal++ autosaves
 .*.autosave.xopp

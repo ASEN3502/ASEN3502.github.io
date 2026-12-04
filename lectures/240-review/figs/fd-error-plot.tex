@@ -1,0 +1,25 @@
+% Figure for the slide "Tool: Differentiation" (tools.tex).
+% latexmk builds this to figs/fd-error-plot.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+% Forward difference error vs. step size.  Data: julia fd-error.jl
+\begin{tikzpicture}
+  \begin{loglogaxis}[
+      width=5.32cm, height=3.3cm,
+      xmin=1e-16, xmax=1, ymin=1e-12, ymax=10,
+      xlabel={$h$}, ylabel={error},
+      xtick={1e-16, 1e-12, 1e-8, 1e-4, 1},
+      ytick={1e-8, 1e-4, 1},
+      label style={font=\tiny}, tick label style={font=\tiny},
+      xlabel style={yshift=3pt}, ylabel style={yshift=-4pt},
+      clip=false,
+    ]
+    \addplot[blue!80!black, thick] table[col sep=comma, x=h, y=err] {fd-error.csv};
+    \draw[cudarkgray, dashed] (axis cs:1.49e-8, 1e-12) -- (axis cs:1.49e-8, 10)
+      node[above, font=\tiny, inner sep=1pt] {$h = \sqrt{\epsilon}$};
+    \node[font=\tiny, align=center] at (axis cs:1e-12, 3e-10) {roundoff\\dominates};
+    \node[font=\tiny, align=center] at (axis cs:1e-4, 3e-10) {truncation\\dominates};
+  \end{loglogaxis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,23 @@
+% Figure for the slide "Systems of Nonlinear Equations: Newton-Raphson" (nonlinear-equations.tex).
+% latexmk builds this to figs/nonlinear-6.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[nlaxis, clip=true, width=6.6cm, height=6.6cm,
+            axis equal image, xmin=-3.2, xmax=3.7, ymin=-3.2, ymax=3.7,
+            xtick={-2,2}, ytick={-2,2},
+            xlabel={$x_1$}, ylabel={$x_2$}]
+        \nlsystemcontours
+        \addplot[red, thick, mark=*, mark size=1.5pt,
+                -{Stealth[length=4pt]}] table[col sep=comma]
+            {nonlinear-system-newton.csv};
+        \node[font=\scriptsize, above] at (axis cs:3,3)
+            {$\vec{x}_0$};
+        \node[font=\scriptsize, right] at (axis cs:2.75,1.7)
+            {$\vec{x}_1$};
+        \node[font=\scriptsize, above left] at (axis cs:1.0,2.33)
+            {$\vec{x}_2$};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

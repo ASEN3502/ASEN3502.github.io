@@ -1,0 +1,41 @@
+% Figure for the slide "Nonlinear Equations" (nonlinear-equations.tex).
+% latexmk builds this to figs/nonlinear-1.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[nlaxis, name=top, width=7.4cm, height=4.1cm,
+            xmin=0, xmax=2.3, ymin=0, ymax=8.5,
+            xlabel={$x$}, ytick={0,4,8}]
+        \addplot[orange!85!black, very thick, domain=0:2.12]
+            {exp(x)};
+        \addplot[green!50!black, very thick, domain=0:2.25,
+            samples=200] {4*sqrt(x)};
+        \addplot[only marks, mark=*, red] coordinates
+            {(0.0889,1.093) (1.6308,5.108)};
+        \node[orange!85!black, font=\scriptsize, left] at
+            (axis cs:1.95,7.4) {$e^x$};
+        \node[green!50!black, font=\scriptsize, below right] at
+            (axis cs:1.75,5.1) {$4\sqrt{x}$};
+        \coordinate (c1) at (axis cs:0.0889,1.093);
+        \coordinate (c2) at (axis cs:1.6308,5.108);
+    \end{axis}
+    \begin{axis}[nlaxis, at={(top.south west)}, anchor=north west,
+            yshift=-0.35cm, width=7.4cm, height=4.1cm,
+            xmin=0, xmax=2.3, ymin=-1.8, ymax=4,
+            xlabel={$x$}, ytick={-1,0,2,4}]
+        \addplot[blue!80!black, very thick, domain=0:2.25,
+            samples=200] {exp(x) - 4*sqrt(x)};
+        \addplot[only marks, mark=*, red] coordinates
+            {(0.0889,0) (1.6308,0)};
+        \node[blue!80!black, font=\scriptsize, left] at
+            (axis cs:2.0,3) {$f(x)$};
+        \node[red, font=\scriptsize, above left] at
+            (axis cs:1.6308,0) {roots};
+        \coordinate (r1) at (axis cs:0.0889,0);
+        \coordinate (r2) at (axis cs:1.6308,0);
+    \end{axis}
+    \draw[red, dashed] (c1) -- (r1);
+    \draw[red, dashed] (c2) -- (r2);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,27 @@
+% Figure for the slide "Unconstrained Optimization: Scalar" (optimization.tex).
+% latexmk builds this to figs/opt-1.pdf (see latexmkrc); the slide includes the PDF.
+\documentclass[beamer, crop, border=0pt]{standalone}
+\input{fig-preamble}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[axis lines=middle, axis line style={thick},
+            width=6cm, height=5cm, xmin=0, xmax=4.3,
+            ymin=-0.6, ymax=3.4, xtick=\empty, ytick=\empty,
+            clip=false, title={Golden section search},
+            title style={font=\scriptsize}]
+        \addplot[blue!80!black, very thick, domain=0.3:4, samples=60]
+            {0.6*(x - 2.6)^2 + 0.4 + 0.15*x};
+        % bracket [0.5, 3.8] and its two interior points
+        \foreach \x/\l in {0.5/x_l, 1.76/x_2, 2.54/x_1, 3.8/x_u} {
+            \edef\temp{
+                \noexpand\draw[gray, dashed] (axis cs:\x,0) --
+                    (axis cs:\x,{0.6*(\x - 2.6)^2 + 0.4 + 0.15*\x});
+                \noexpand\fill[red] (axis cs:\x,{0.6*(\x - 2.6)^2 + 0.4 + 0.15*\x})
+                    circle (1.8pt);
+                \noexpand\node[font=\noexpand\scriptsize, below] at
+                    (axis cs:\x,0) {$\l$};
+            }\temp
+        }
+    \end{axis}
+\end{tikzpicture}
+\end{document}

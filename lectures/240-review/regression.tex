@@ -1,12 +1,4 @@
 % Plot data: julia regression.jl
-\pgfplotsset{
-    regaxis/.style={
-        axis lines=left, axis line style={thick},
-        tick label style={font=\tiny}, label style={font=\scriptsize},
-        legend style={font=\tiny, draw=none, fill=white, fill opacity=0.8,
-            text opacity=1, legend cell align=left, row sep=-2pt},
-    },
-}
 
 \begin{frame}{Regression}
     \begin{columns}[c]
@@ -27,23 +19,7 @@
         \end{column}
         \begin{column}{0.5\textwidth}
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[regaxis, width=7.4cm, height=6cm,
-                        xmin=0, xmax=4.1, ymin=-0.4, ymax=2.4,
-                        xlabel={$x$}, ylabel={$y$},
-                        legend style={at={(0.5,-0.24)}, anchor=north},
-                        legend columns=2]
-                    \addplot[only marks, mark=*, black] table[col sep=comma]
-                        {regression-train.csv};
-                    \addlegendentry{training data}
-                    \addplot[only marks, mark=star, mark size=3pt, red, thick]
-                        table[col sep=comma] {regression-test.csv};
-                    \addlegendentry{test data}
-                    \addplot[blue, very thick] table[col sep=comma, x=x, y=cubic]
-                        {regression-fit.csv};
-                    \addlegendentry{model $\hat{y} = m(x; \theta^*)$}
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/regression-1.pdf}
         \end{column}
     \end{columns}
 \end{frame}
@@ -137,22 +113,7 @@
         \begin{column}{0.44\textwidth}
             \showfigure
             \centering
-            \begin{tikzpicture}
-                \begin{semilogyaxis}[regaxis, width=6.8cm, height=6cm,
-                        xmin=-0.3, xmax=9.3, ymin=0.07, ymax=30,
-                        xlabel={polynomial order}, ylabel={RMSE},
-                        xtick={0,...,9}, legend pos=north west]
-                    \addplot[black, thick, mark=*] table[col sep=comma,
-                        x=order, y=train] {regression-rmse.csv};
-                    \addlegendentry{$\text{RMSE}_\text{train}$}
-                    \addplot[red, thick, mark=star, mark size=3pt]
-                        table[col sep=comma, x=order, y=test]
-                        {regression-rmse.csv};
-                    \addlegendentry{$\text{RMSE}_\text{test}$}
-                    \node[font=\tiny] at (axis cs:1,0.16) {underfit};
-                    \node[font=\tiny] at (axis cs:7.6,1.6) {overfit};
-                \end{semilogyaxis}
-            \end{tikzpicture}
+            \includegraphics{figs/regression-2.pdf}
 
             {\scriptsize Polynomial fits to the data on the first
             regression slide}
@@ -235,27 +196,7 @@
         \end{column}
         \begin{column}{0.42\textwidth}
             \centering
-            \begin{tikzpicture}
-                \begin{axis}[regaxis, width=6.6cm, height=5.2cm,
-                        xmin=0, xmax=4.1, ymin=-0.4, ymax=2.4,
-                        restrict y to domain=-3:5,
-                        xlabel={$x$}, ylabel={$y$},
-                        legend style={at={(0.5,-0.24)}, anchor=north},
-                        legend columns=2]
-                    \addplot[only marks, mark=*, black] table[col sep=comma]
-                        {regression-train.csv};
-                    \addlegendentry{training data}
-                    \addplot[only marks, mark=star, mark size=3pt, red, thick]
-                        table[col sep=comma] {regression-test.csv};
-                    \addlegendentry{test data}
-                    \addplot[blue, very thick] table[col sep=comma, x=x, y=cubic]
-                        {regression-fit.csv};
-                    \addlegendentry{order 3}
-                    \addplot[orange!85!black, thick] table[col sep=comma,
-                        x=x, y=order9] {regression-fit.csv};
-                    \addlegendentry{order 9 (overfit)}
-                \end{axis}
-            \end{tikzpicture}
+            \includegraphics{figs/regression-3.pdf}
         \end{column}
     \end{columns}
 \end{frame}
