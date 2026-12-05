@@ -65,3 +65,5 @@ exclude:
   - README.md
   - CLAUDE.md
   - LICENSE
+  # pandoc beamer source, not a site page
+  - lectures/220-neural-networks/fcq-instructions.md
