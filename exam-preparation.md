@@ -22,3 +22,7 @@ Exams are hand-written and closed book. You will need a scientific (non-graphing
 
 - [Equation sheet](/exams/Exam-3-Equation-Sheet.pdf)
 - [Practice Exam Problems](/exams/Exam-3-Practice-Problems.pdf)
+
+## Final Exam
+
+- [Equation sheet](/exams/Final-Exam-Equation-Sheet.pdf) (preliminary: small changes may be made through Tuesday, Dec 8)
