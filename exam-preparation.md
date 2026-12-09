@@ -25,4 +25,4 @@ Exams are hand-written and closed book. You will need a scientific (non-graphing
 
 ## Final Exam
 
-- [Equation sheet](/exams/Final-Exam-Equation-Sheet.pdf) (preliminary: any changes will be finalized by 7:30 pm on Tuesday, Dec 8)
+- [Equation sheet](/exams/Final-Exam-Equation-Sheet.pdf)
