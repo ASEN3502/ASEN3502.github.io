@@ -16,6 +16,8 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 
 > **Note:** The concept definition seems to imply that concepts should be grouped by topic, but based on John's comments,[^issue-7] I have abandoned this hierarchy.
 
+> **Note:** Crossed out items (~~example~~) were included in course design, but were not taught in Fall 2026 and Dr. Sunberg does not believe that they need to be included in future courses.
+
 ## CLO 1: Numerical Methods
 
 ### Topics
@@ -27,7 +29,7 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 - Regression
 - Visualizing and interpreting computed results
 
-> **Note:** A list of algorithms for these topics is maintained on the [List of Algorithms](algorithms) page.
+> **Note:** A list of algorithms and specific topics is maintained on the [List of Algorithms](algorithms) page.
 
 ### Concepts
 
@@ -83,7 +85,7 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 
 - Reasoning about an algorithm apart from implementation (i.e. with pseudocode)
     - Correctness
-    - Complexity
+    - Complexity (number of flops per input size)
     - Accuracy
 - Communication of computational judgments
 - Verification of algorithms with tests
@@ -94,9 +96,9 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 ### Topics
 
 - Scientific programming
-    - History of programming
+    - ~~History of programming~~
 - Basic software engineering
-- Program performance
+- ~~Program performance~~
 - Documentation and sharing code
 - AI use in programming!
 
@@ -104,19 +106,18 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 
 - Software design principles: modularity, readability, maintainability
 - Testing and reproducibility
-- ~~Documentation and visualization~~
+- Documentation
 - ~~Computational ethics and professionalism~~
-- Performance optimization
+- ~~Performance optimization
     - Memory (stack vs. heap)
-    - Parallelism
+    - Parallelism~~
 
 ### Skills
 
 - Writing down numerical methods as algorithms (pseudocode)
-- Implementing an algorithm as an efficient computer program
-    - Profiling
+- Implementing an algorithm ~~as an efficient computer program~~
 - Using code written by others and writing code for others to use
-- Profiling and optimizing code performance
+- ~~Profiling and optimizing code performance~~
 
 ## CLO 5: Self-Learning
 

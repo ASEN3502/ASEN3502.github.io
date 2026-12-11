@@ -38,16 +38,16 @@ aspects:
     entries:
       MATLAB:
         score: 4
-        note: In the 1980s, Matlab was revolutionary because it was a pioneering high-level language, hiding much of the complexity of previous languages. However, several problems with the language are huge hindrances, most notably only one outside-accessible function per file.
+        note: In the 1980s, Matlab was revolutionary because it was a pioneering high-level language, hiding much of the complexity of previous languages. However, several problems with the language are huge hindrances, most notably only one outside-accessible function per file, lack of keyword arguments, squishy type system, mediocre implementation of object-oriented programming.
       Python:
         score: 8
-        note: 
+        note:
       Julia:
         score: 10
         note: Multiple dispatch!
       C/C++:
         score: 3
-        note: 
+        note: Use of raw pointers is very prone to dangerous bugs.
       Rust:
         score: 5
         note: Ownership model a bit difficult to learn, but is awesome!
@@ -56,10 +56,10 @@ aspects:
     entries:
       MATLAB:
         score: 8
-        note: Code looks like math, but you need to vectorize for efficiency.
+        note: Code looks like math, but you need to vectorize for efficiency. There are many foot guns, like allowing vectors as arguments to `if` statements.
       Python:
         score: 6
-        note: Typing np.array everywhere. No built-in array that can handle arbitrary types efficiently.
+        note: Typing `np.array` everywhere. No built-in array that can handle arbitrary types efficiently.
       Julia:
         score: 9
         note: Flexible built-in multidimensional arrays, incredible autodiff, code looks like math, few performance penalties for writing code naturally in the way you imagine the math.
@@ -108,7 +108,7 @@ aspects:
         score: 8
         note: Single open source implementation.
 
-  - name: Ecosystem
+  - name: Ecosystem for Numerical Computing
     entries:
       MATLAB:
         score: 5

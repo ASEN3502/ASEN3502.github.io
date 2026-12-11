@@ -4,24 +4,26 @@ parent: Course Foundations
 nav_order: 3
 ---
 
-# List of Algorithms
+# List of Algorithms and Tools
 
-Candidate algorithms for the [topics](topics-concepts-and-skills) under
-[CLO 1: Numerical Methods](clos). Each is tagged with how important it is that
-the course cover it.
+Candidate algorithms and other specific tools (things that are not algorithms) covered in the course. These are specific elements to support the broad items on the [Topics, Concepts, and Skills page](topics-concepts-and-skills). Each is tagged with how important it is that the course cover it.
 
 ## Linear Algebraic Equations
 
 - Gaussian elimination [Essential]
 - LU decomposition [Essential]
-- Cramer's rule (as an example of a "bad" algorithm with exponential complexity) [Somewhat Desirable]
+- Cramer's rule with determinant through cofactor expansion (as an example of a "bad" algorithm with exponential complexity) [Somewhat Desirable]
 
 ## Nonlinear Algebraic Equations
 
-- Bracketing methods (e.g. bisection) [Essential]
-- Fixed-point iteration [Essential]
+- Incremental Search [Highly desirable]
+- Bisection [Essential]
+- Fixed-point iteration [Highly desirable]
+- Secant method [Highly desirable]
 - Newton's method [Essential]
 - Muller's method [Somewhat Desirable]
+- Brent's method [Somewhat Desirable]
+- Newton's method for systems [Highly desirable]
 
 ## Ordinary Differential Equations (ODEs)
 
@@ -35,10 +37,11 @@ the course cover it.
 ## Numerical Optimization
 
 - Fixed step size gradient descent [Essential]
-- Descent with line search [Highly Desirable]
+- Descent with Armijo line search [Highly Desirable]
 - Newton's method [Highly Desirable]
 - Quasi-Newton, conjugate gradient, etc. [Somewhat Desirable]
-- Momentum, Adam, etc. [Highly Desirable]
+- Adam (momentum etc.) [Highly Desirable]
+- Augmented Lagrangian method (for constrained problems) [Somewhat Desirable]
 
 ## Regression
 
@@ -46,3 +49,9 @@ the course cover it.
 - Linear least squares with nonlinear basis functions [Highly Desirable]
 - Nonlinear regression [Highly Desirable]
 - Neural network regression [Highly Desirable]
+
+## Other tools
+
+### Derivative estimation
+- Finite difference [Essential]
+- Reverse mode autodifferentiation [Highly Desirable]
