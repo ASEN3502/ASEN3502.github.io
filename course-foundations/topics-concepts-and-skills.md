@@ -29,7 +29,7 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 - Regression
 - Visualizing and interpreting computed results
 
-> **Note:** A list of algorithms and specific topics is maintained on the [List of Algorithms](algorithms) page.
+> **Note:** A list of algorithms and specific topics is maintained on the [List of Algorithms and Tools](algorithms-and-tools) page.
 
 ### Concepts
 
@@ -108,9 +108,9 @@ The scope of ASEN 3502, organized by [Course Learning Outcome](clos).
 - Testing and reproducibility
 - Documentation
 - ~~Computational ethics and professionalism~~
-- ~~Performance optimization
-    - Memory (stack vs. heap)
-    - Parallelism~~
+- ~~Performance optimization~~
+    - ~~Memory (stack vs. heap)~~
+    - ~~Parallelism~~
 
 ### Skills
 

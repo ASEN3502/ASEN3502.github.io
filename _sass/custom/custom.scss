@@ -387,3 +387,66 @@ $lang-score-high: #2f9bff;
     content: none;
   }
 }
+
+// ---------------------------------------------------------- algorithms table
+// Used by _includes/algorithms_and_tools_table.html. Colors reuse the language
+// comparison scale; every cell also carries text, so color is never the only
+// cue.
+.algorithms-table {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+
+  table {
+    display: table;
+    width: 100%;
+    min-width: 0;
+  }
+
+  th,
+  td {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  thead th,
+  td {
+    text-align: center;
+  }
+
+  tbody th {
+    font-weight: normal;
+    text-align: left;
+  }
+
+  .algorithms-category th {
+    font-weight: 600;
+    background-color: #f5f6fa;
+  }
+
+  td {
+    color: #000;
+  }
+
+  .importance-essential,
+  .taught-yes {
+    background-color: color-mix(in oklab, #{$lang-score-high} 70%, #{$lang-score-mid});
+  }
+
+  .importance-highly,
+  .taught-partial {
+    background-color: color-mix(in oklab, #{$lang-score-high} 25%, #{$lang-score-mid});
+  }
+
+  .importance-somewhat,
+  .taught-unknown {
+    background-color: $lang-score-mid;
+  }
+
+  .taught-mentioned {
+    background-color: color-mix(in oklab, #{$lang-score-low} 20%, #{$lang-score-mid});
+  }
+
+  .taught-no {
+    background-color: color-mix(in oklab, #{$lang-score-low} 60%, #{$lang-score-mid});
+  }
+}

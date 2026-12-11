@@ -1,0 +1,51 @@
+{%- comment -%}
+Algorithm table generated from _data/algorithms_and_tools.yml.
+Styles are in _sass/custom/custom.scss under "algorithms table".
+{%- endcomment -%}
+{%- assign data = site.data.algorithms_and_tools -%}
+{%- assign columns = data.semesters.size | plus: 2 -%}
+<div class="algorithms-table">
+<table>
+<thead>
+<tr>
+<th scope="col">Algorithm or tool</th>
+<th scope="col">Importance</th>
+{%- for semester in data.semesters %}
+<th scope="col">Taught in {{ semester.name }}</th>
+{%- endfor %}
+</tr>
+</thead>
+<tbody>
+{%- for category in data.categories %}
+<tr class="algorithms-category">
+<th scope="colgroup" colspan="{{ columns }}">{{ category.name }}</th>
+</tr>
+{%- for algorithm in category.algorithms %}
+<tr>
+<th scope="row">{{ algorithm.name }}</th>
+{%- case algorithm.importance %}
+{%- when "essential" %}{% assign label = "Essential" %}
+{%- when "highly" %}{% assign label = "Highly desirable" %}
+{%- else %}{% assign label = "Somewhat desirable" %}
+{%- endcase %}
+<td class="importance-{{ algorithm.importance }}">{{ label }}</td>
+{%- for semester in data.semesters %}
+{%- assign taught = algorithm[semester.key] %}
+{%- if taught == true or taught == "yes" %}
+<td class="taught-yes">Yes</td>
+{%- elsif taught == false or taught == "no" %}
+<td class="taught-no">No</td>
+{%- elsif taught == "partial" %}
+<td class="taught-partial">Partially</td>
+{%- elsif taught == "mentioned" %}
+<td class="taught-mentioned">Mentioned, but not assessed</td>
+{%- else %}
+<td class="taught-unknown">?</td>
+{%- endif %}
+{%- endfor %}
+</tr>
+{%- endfor %}
+{%- endfor %}
+</tbody>
+</table>
+</div>

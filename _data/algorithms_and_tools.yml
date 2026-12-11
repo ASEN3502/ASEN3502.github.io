@@ -1,0 +1,172 @@
+# Data for the table in course-foundations/algorithms-and-tools.md.
+#
+# importance: essential | highly | somewhat
+# fall_2026, spring_2026: yes | no | partial | mentioned ("Mentioned, but not
+# assessed"), or leave empty for unknown ("?")
+#
+# PLACEHOLDER: the fall_2026 values are a guess from the lecture materials in
+# this repository, and spring_2026 has not been filled in.
+
+semesters:
+  - key: fall_2026
+    name: Fall 2026
+  - key: spring_2026
+    name: Spring 2026
+
+categories:
+  - name: Linear Algebraic Equations
+    algorithms:
+      - name: 'Gaussian elimination'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'LU decomposition'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Cramer''s rule with determinant through cofactor expansion (as an example of a "bad" algorithm with exponential complexity)'
+        importance: somewhat
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Matrix condition number'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+  - name: Nonlinear Algebraic Equations
+    algorithms:
+      - name: 'Incremental Search'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Bisection'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Fixed-point iteration'
+        importance: highly
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Secant method'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Newton''s method'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Muller''s method'
+        importance: somewhat
+        fall_2026: no
+        spring_2026:
+      - name: 'Brent''s method'
+        importance: somewhat
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Newton''s method for systems'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+  - name: Ordinary Differential Equations (ODEs)
+    algorithms:
+      - name: 'Euler''s method'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Runge-Kutta methods'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Adaptive Step Size Runge-Kutta'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Multistep methods'
+        importance: somewhat
+        fall_2026: no
+        spring_2026:
+      - name: 'Shooting method for boundary-value problems'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Finite difference method for boundary-value problems'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+  - name: Numerical Optimization
+    algorithms:
+      - name: 'Fixed step size gradient descent'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Descent with Armijo line search'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Newton''s method'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Quasi-Newton, conjugate gradient, etc.'
+        importance: somewhat
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Adam (momentum etc.)'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Constraints (ability to program them into fmincon or similar)'
+        importance: highly
+        fall_2026: yes
+        spring_2026: 
+      - name: 'Lagrange multipliers and KKT conditions'
+        importance: somewhat
+        fall_2026: yes
+        spring_2026:
+      - name: 'Penalty methods for constrained optimization'
+        importance: somewhat
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Augmented Lagrangian method (for constrained problems)'
+        importance: somewhat
+        fall_2026: yes
+        spring_2026:
+  - name: Regression
+    algorithms:
+      - name: 'Linear least squares with linear basis functions'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Linear least squares with nonlinear basis functions'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Nonlinear regression'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Neural network regression'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+  - name: 'Other tools'
+    algorithms:
+      - name: 'Finite difference derivatives'
+        importance: essential
+        fall_2026: yes
+        spring_2026:
+      - name: 'Reverse mode autodifferentiation'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
+      - name: 'Big-O notation for function growth (n to infinity)'
+        importance: highly
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Big-O notation for function convergence (h to zero)'
+        importance: highly
+        fall_2026: mentioned
+        spring_2026:
+      - name: 'Floating point roundoff error'
+        importance: highly
+        fall_2026: yes
+        spring_2026:
