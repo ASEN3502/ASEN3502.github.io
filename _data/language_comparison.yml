@@ -34,7 +34,7 @@ aspects:
         score: 10
         note: On par with C/C++.
 
-  - name: Ease of writing extensible and maintainable code
+  - name: Ease of writing extensible and maintainable numerical code
     entries:
       MATLAB:
         score: 4
