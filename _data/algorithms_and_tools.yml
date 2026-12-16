@@ -167,6 +167,6 @@ categories:
         fall_2026: mentioned
         spring_2026:
       - name: 'Floating point roundoff error'
-        importance: highly
+        importance: essential
         fall_2026: yes
         spring_2026:
